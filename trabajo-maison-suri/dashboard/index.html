@@ -260,7 +260,8 @@ function draw(){showInt();const v=V[cur],F=flags(v),W=900,H=340,L=48,R=70,T=14,B
  s+=`<text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle">${v.x}</text></svg>`;
  $('#ch').innerHTML=s;$('#gt').textContent=v.n+' ('+v.u+')';$('#gp').textContent='En palabras sencillas: '+v.p;
  $('#leg').textContent='● normal   ■ rojo: fuera de límites   ◆ naranja: racha de 8 puntos';
- $('#tb').innerHTML=`<table><tr><th>${v.x}</th><th>Valor</th><th>LCI</th><th>LCS</th></tr>${idx.map(i=>`<tr><td>${i+1}</td><td>${f(v.y[i])}</td><td>${f(v.lo(i))}</td><td>${f(v.hi(i))}</td></tr>`).join('')}</table>`}
+ $('#tb').innerHTML=`<table><tr><th>${v.x}</th><th>Valor</th><th>LCI</th><th>LCS</th></tr>${idx.map(i=>`<tr><td>${i+1}</td><td>${f(v.y[i])}</td><td>${f(v.lo(i))}</td><td>${f(v.hi(i))}</td></tr>`).join('')}</table><p><button id="dl">⬇ Descargar estos datos (CSV)</button></p>`;
+ $('#dl').onclick=()=>{const L=[[v.x,'valor','LCI','LCS'].join(';')].concat(idx.map(i=>[i+1,+v.y[i].toFixed(3),+v.lo(i).toFixed(3),+v.hi(i).toFixed(3)].join(';')));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\n')],{type:'text/csv'}));a.download='grafico_control.csv';a.click()}}
 function group(id,items,on){const el=$(id);items.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i==0);b.onclick=()=>{[...el.children].forEach(c=>c.setAttribute('aria-pressed',c==b));on(i)};el.appendChild(b)})}
 const pages=["inicio", "modelos", "ficha", "graficos", "fallas", "capacidad", "simulacion", "argumentos", "estudios", "mercado", "lenceria", "mejora", "probar"];const PG=pages;
 group('#nav',["Resumen", "Modelos de la prenda", "Ficha técnica", "Gráficos de control", "Fallas", "Capacidad", "Simulación", "Argumentos", "Estudios", "Mercado", "Mercado de lencería", "Después de mejorar", "Probar"],i=>pages.forEach((q,j)=>$('#'+q).classList.toggle('on',i==j)));$('#inicio').classList.add('on');

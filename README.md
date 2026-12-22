@@ -9,4 +9,4 @@ Recursos del curso: informes, dashboards interactivos, bases de datos y código 
 ## Trabajos
 | Carpeta | Descripción |
 |---|---|
-| [`trabajo-maison-suri/`](trabajo-maison-suri) | Calzón térmico de baby alpaca: gráficos X-barra/R, I-MR, p y c, Fase I/II, Cp/Cpk, Pareto, simulación y plan de mejora. |
+| [`trabajo-maison-suri/`](trabajo-maison-suri) | Calzón térmico de baby alpaca: gráficos X-barra/R, I-MR, p y c, Fase I/II, Cp/Cpk, Pareto, simulación y plan de mejora. Incluye informe, dashboard interactivo, datos y código. |

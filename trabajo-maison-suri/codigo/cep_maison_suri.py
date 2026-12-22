@@ -2,9 +2,12 @@
 Datos SIMULADOS con semilla 231 (numpy), calibrados con referencias reales del mercado.
 Genera: datos, límites iniciales y depurados (Fase I), monitoreo (Fase II), capacidad,
 Pareto, resumen integral; guarda resultados_sim.json y Base_datos_Maison_Suri.xlsx."""
-import json, numpy as np, pandas as pd
+import json, os, numpy as np, pandas as pd
 from scipy import stats
 
+AQUI = os.path.dirname(os.path.abspath(__file__))
+SALIDA = os.path.join(AQUI, "..", "datos")             # los resultados se guardan en datos/
+os.makedirs(SALIDA, exist_ok=True)
 A2, D3, D4, d2 = 0.577, 0.0, 2.114, 2.326          # constantes n = 5
 E2, D4mr, d2mr = 2.66, 3.267, 1.128                 # I-MR (n = 2)
 rng = np.random.default_rng(231)
@@ -116,7 +119,7 @@ V4["pareto_acum"] = {k: float(v) for k, v in (par.cumsum()/par.sum()*100).round(
 
 res = dict(V1=V1, V2=V2, V3=V3, V4=V4)
 res["datos"] = dict(w=w.tolist(), t=t.tolist(), n=nn.tolist(), d=d.tolist(), c=c.tolist(), xb=xb.tolist(), r=r.tolist())
-json.dump(res, open("resultados_sim.json", "w"), indent=1, default=float)
+json.dump(res, open(os.path.join(SALIDA, "resultados_sim.json"), "w"), indent=1, default=float)
 
 if __name__ == "__main__":
     for k in ("V1", "V2"):
@@ -125,7 +128,7 @@ if __name__ == "__main__":
     print("V3", {a: (round(b, 4) if isinstance(b, float) else b) for a, b in V3.items()})
     print("V4", {a: (round(b, 3) if isinstance(b, float) else b) for a, b in V4.items()})
     fase = lambda n: ["I"]*25 + ["II"]*(n-25)
-    with pd.ExcelWriter("Base_datos_sim.xlsx") as xw:
+    with pd.ExcelWriter(os.path.join(SALIDA, "Base_datos_simulada.xlsx")) as xw:
         df1 = pd.DataFrame(w, columns=[f"X{i}" for i in range(1, 6)]); df1.insert(0, "subgrupo", range(1, 36))
         df1["media"], df1["rango"], df1["fase"] = xb.round(3), r.round(2), fase(35); df1.to_excel(xw, sheet_name="V1_contorno_cm", index=False)
         pd.DataFrame(dict(lectura=range(1, 41), temperatura_C=t, fase=["I"]*30+["II"]*10)).to_excel(xw, sheet_name="V2_temperatura_C", index=False)
