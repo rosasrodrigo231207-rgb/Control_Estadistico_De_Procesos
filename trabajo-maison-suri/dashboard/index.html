@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maison Suri: control del proceso</title>
+<meta name="claude:search" content="Panel interactivo de control estadístico de procesos para una línea de confección de lencería térmica, con enfoque Seis Sigma. Incluye gráficos de control, Pareto, capacidad, mercado de lencería, guía de exposición y un probador.">
+<style>
+:root{--bg:#f5f0e6;--card:#fffdf8;--ink:#17223a;--mut:#6a665c;--line:#e3d9c5;--wine:#1b2a41;--gold:#b8935a;--s:#1b2a41;--bad:#b3261e;--warn:#a8650a;--ok:#1d7a4a;--zone:#f0e8d6}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1524;--card:#161f33;--ink:#f1ebdc;--mut:#b4ad9c;--line:#2d3852;--wine:#d9b97a;--gold:#d9b97a;--s:#e4cf9f;--bad:#ff7b72;--warn:#e9a23b;--ok:#4cc27a;--zone:#1d2842}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1060px;margin:auto;padding:18px}h1{font-size:28px;margin:4px 0;color:var(--wine)}h2{font-size:19px;margin:0 0 8px}
+.tag{display:inline-block;border:1.5px dashed var(--wine);border-radius:99px;padding:2px 12px;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;border-bottom:2px dashed var(--line);padding-bottom:10px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 13px}
+button[aria-pressed=true]{background:var(--wine);color:var(--bg);border-color:var(--wine)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.kpi b{display:block;font-size:30px}.st{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut);font-size:13px}
+svg{width:100%;height:auto;display:block}text{fill:var(--mut);font-size:12px}
+.hot{cursor:pointer}.hot circle{fill:var(--wine)}.hot text{fill:var(--bg);font-weight:700;font-size:13px}
+.plain{border-left:4px solid var(--wine);background:var(--zone);padding:10px 12px;border-radius:6px;margin-top:10px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:13px;display:none;z-index:9;max-width:240px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.scroll{overflow:auto;max-height:340px}
+input{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}a{color:var(--s)}section{display:none}section.on{display:block}
+
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
+.hero{background:linear-gradient(135deg,#101a2e,#1b2a41 60%,#2a3b5a);color:#f1ebdc;border-radius:18px;padding:22px 26px;margin:6px 0 4px;display:flex;gap:20px;align-items:center;position:relative;overflow:hidden;border:1px solid #b8935a55}
+.hero:after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;border:1px solid #d9b97a55;box-shadow:0 0 0 22px #d9b97a14,0 0 0 48px #d9b97a0d}
+.hero h1{color:#f1ebdc;font-size:30px;margin:2px 0}.hero .mut{color:#cdbf9f}.hero .kick{letter-spacing:.28em;font-size:11px;text-transform:uppercase;color:#d9b97a}
+.mono{flex:none;width:76px;height:76px}
+nav{border-bottom:1px solid var(--line)}
+nav button{border-radius:99px;font-size:13px;padding:6px 14px}
+button[aria-pressed=true]{background:var(--wine);color:var(--bg);border-color:var(--gold);box-shadow:0 2px 0 var(--gold)}
+.card{box-shadow:0 1px 0 #b8935a22,0 6px 18px #17223a0d}
+.card h2{border-bottom:1px solid var(--line);padding-bottom:6px}
+.kpi{border-top:3px solid var(--gold)}
+.plain{border-left-color:var(--gold)}
+th{font-family:Georgia,serif;font-weight:600;color:var(--wine)}
+.badge{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;border:1px solid var(--line)}
+.crit{background:#b3261e22;color:var(--bad)}.grave{background:#a8650a22;color:var(--warn)}.leve{background:#1d7a4a22;color:var(--ok)}
+@media(max-width:640px){.hero{flex-direction:column;align-items:flex-start}.hero h1{font-size:24px}}
+
+main{display:grid!important;grid-template-columns:252px minmax(0,1fr);gap:16px 24px;max-width:1340px!important;align-items:start}
+main>*{grid-column:2;min-width:0}main>aside{grid-column:1;grid-row:1/span 60;position:sticky;top:14px;align-self:start}
+:root{--side1:#101a2e;--side2:#1b2a41}
+.side{background:linear-gradient(170deg,var(--side1),var(--side2));color:#e9dfc8;border-radius:20px;padding:18px 12px;border:1px solid #b8935a44;box-shadow:0 10px 30px #0b122033}
+.brand{display:flex;gap:10px;align-items:center;padding:2px 8px 14px;border-bottom:1px solid #d9b97a33;margin-bottom:10px}
+.brand .mono{width:46px;height:46px}.bn{font:600 15px Georgia,serif;letter-spacing:.2em;color:#f1ebdc}.bt{font-size:11px;color:#cdbf9f}
+.side nav{display:flex;flex-direction:column;gap:2px;margin:0;border:0;padding:0}
+.nh{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#d9b97a;margin:12px 10px 4px}
+.side nav button{background:transparent;border:0;color:#e9dfc8;text-align:left;border-radius:10px;padding:8px 12px;font-size:13.5px;box-shadow:none}
+.side nav button:hover{background:#ffffff12}
+.side nav button[aria-pressed=true]{background:#d9b97a22;color:#fff;box-shadow:inset 3px 0 0 #d9b97a}
+.pal{margin-top:6px}#pal{display:flex;gap:8px;padding:4px 10px 2px;flex-wrap:wrap}
+#pal button{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #ffffff55}
+#pal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #d9b97a}
+.sf{font-size:11px;color:#bdb08f;padding:14px 10px 2px;border-top:1px solid #d9b97a33;margin-top:14px;line-height:1.5}
+.hero{background:linear-gradient(135deg,var(--side1),var(--side2));justify-content:space-between;margin:0!important}
+.hero .mono{display:none}.hero h1{font-size:28px}
+.chip{display:flex;gap:10px;align-items:center;background:#ffffff14;border:1px solid #d9b97a55;border-radius:14px;padding:9px 14px;font-size:13px;position:relative;z-index:1}
+.chip span{color:#cdbf9f;font-size:12px}.dot{width:11px;height:11px;border-radius:50%;background:#f0a030;box-shadow:0 0 0 4px #f0a03033}
+.viewer{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.stage{background:radial-gradient(ellipse at 50% 38%,var(--card),var(--zone));border-radius:14px;border:1px solid var(--line);padding:6px}
+.pt{cursor:pointer}.pt circle{fill:var(--wine);stroke:var(--gold);stroke-width:2}.pt text{fill:var(--bg);font-weight:700;font-size:13px}
+.pt:hover circle,.pt.sel circle{fill:var(--gold)}.pt:hover text,.pt.sel text{fill:#17223a}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.sw button{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:99px;font-size:12.5px}
+.sw i{width:18px;height:18px;border-radius:50%;border:1px solid #0003;display:inline-block}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.thumbs button{padding:8px;border-radius:14px;text-align:center;background:var(--card)}
+.thumbs button[aria-pressed=true]{background:var(--zone);border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.thumbs button[aria-pressed=true]{color:var(--ink)}.sw button[aria-pressed=true]{color:var(--bg)}.thumbs b{display:block;font-family:Georgia,serif;margin-top:2px}.thumbs span{font-size:12px;color:var(--mut)}
+.alerts li{margin:6px 0;list-style:none}.alerts ul{padding:0;margin:0}
+@media(max-width:900px){main{grid-template-columns:1fr!important}main>*,main>aside{grid-column:1!important;grid-row:auto!important}main>aside{position:static}.side nav{flex-direction:row;flex-wrap:wrap}.nh{width:100%;margin:6px 4px 0}.viewer{grid-template-columns:1fr}}
+input[type=range]{accent-color:var(--wine)}</style></head><body><main>
+<aside class="side"><div class="brand"><svg class="mono" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="none" stroke="#d9b97a" stroke-width="1.5"/><circle cx="40" cy="40" r="32" fill="none" stroke="#d9b97a" stroke-width=".6"/><text x="40" y="49" text-anchor="middle" font-family="Georgia,serif" style="fill:#d9b97a;font-size:26px">MS</text></svg><div><div class="bn">MAISON SURI</div><div class="bt">Lencería térmica de baby alpaca</div></div></div>
+<nav id="nav" aria-label="Módulos"></nav>
+<div class="pal"><div class="nh">Paleta</div><div id="pal"></div></div>
+<div class="sf">Rodrigo Claudio Rosas Tuni<br>FINESI · UNA Puno · dic. 2026</div></aside>
+<header class="hero"><div><div class="kick">Sistema de control de calidad · Control Estadístico de Procesos</div><h1 id="ttl">¿Está bajo control el proceso?</h1><div class="mut">Seis Sigma aplicado al calzón térmico talla M</div></div><div class="chip"><span class="dot"></span><div><b>Fase II · en alerta</b><br><span>2 señales activas</span></div></div></header>
+
+<section id="inicio">
+<div class="grid two">
+<div class="card"><h2>La prenda y sus 4 variables</h2><div class="mut">Toca un número del dibujo.</div>
+<svg viewBox="0 0 400 270" role="img" aria-label="Dibujo plano de un calzón térmico con cuatro puntos de control">
+<path d="M50 55 H350 L338 120 C285 135 245 180 232 235 H168 C155 180 115 135 62 120 Z" fill="var(--zone)" stroke="var(--wine)" stroke-width="2.5"/>
+<path d="M53 75 H347 M70 112 C125 135 163 175 176 228 M330 112 C275 135 237 175 224 228" fill="none" stroke="var(--wine)" stroke-width="1.5" stroke-dasharray="6 5"/>
+<g class="hot" tabindex="0" data-v="0"><circle cx="200" cy="55" r="15"/><text x="200" y="60" text-anchor="middle">1</text></g>
+<g class="hot" tabindex="0" data-v="1"><circle cx="90" cy="75" r="15"/><text x="90" y="80" text-anchor="middle">2</text></g>
+<g class="hot" tabindex="0" data-v="2"><circle cx="200" cy="140" r="15"/><text x="200" y="145" text-anchor="middle">3</text></g>
+<g class="hot" tabindex="0" data-v="3"><circle cx="262" cy="163" r="15"/><text x="262" y="168" text-anchor="middle">4</text></g>
+</svg><div class="plain" id="vinfo"></div></div>
+<div><div class="grid" id="kpis"></div>
+<div class="card" style="margin-top:12px"><h2>En una frase</h2>La prensa trabaja bien, pero al final las cinturas salen más grandes y aumentan las fallas de costura. Conviene corregirlo antes de que haya rechazos.</div></div></div>
+<div class="card"><h2>Termómetro de capacidad: cintura (Cpk)</h2><div class="mut">Qué tan holgado está el proceso frente a lo que se exige. Desde 1,33 es capaz.</div><svg viewBox="0 0 720 150" role="img" aria-label="Cpk de la cintura en tres momentos frente a la meta 1,33"><text x="0" y="27" style="fill:var(--ink);font-size:12.5px">Fase I</text><rect x="60" y="14" width="620" height="18" rx="9" fill="var(--zone)"/><rect x="60" y="14" width="452" height="18" rx="9" fill="var(--ok)"/><text x="518" y="27" style="fill:var(--ink);font-weight:700;font-size:12.5px">1,46</text><text x="0" y="65" style="fill:var(--ink);font-size:12.5px">Fase II</text><rect x="60" y="52" width="620" height="18" rx="9" fill="var(--zone)"/><rect x="60" y="52" width="305" height="18" rx="9" fill="var(--bad)"/><text x="371" y="65" style="fill:var(--ink);font-weight:700;font-size:12.5px">0,99</text><text x="0" y="103" style="fill:var(--ink);font-size:12.5px">Fase III</text><rect x="60" y="90" width="620" height="18" rx="9" fill="var(--zone)"/><rect x="60" y="90" width="429" height="18" rx="9" fill="var(--gold)"/><text x="495" y="103" style="fill:var(--ink);font-weight:700;font-size:12.5px">1,38</text><line x1="472" x2="472" y1="4" y2="122" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="478" y="132" style="fill:var(--ink);font-size:12px">Meta 1,33 (capaz)</text><text x="60" y="146">0</text><text x="370" y="146">1</text><text x="672" y="146">2</text></svg><div class="mut">Fase III es una proyección con las mejoras aplicadas (semilla 232), no una medición.</div></div>
+<div class="card alerts"><h2>Alertas del proceso</h2><ul>
+<li><span class="badge crit">Alerta</span> <b>Cintura:</b> 6 subgrupos fuera de límites (30 a 35) y racha de 8 desde el 27. Media 66,32 cm.</li>
+<li><span class="badge grave">Alerta</span> <b>Costura:</b> racha de 8 en las muestras 27 a 34; DHU sube de 13,4 a 17,8.</li>
+<li><span class="badge leve">En control</span> <b>Prendas defectuosas:</b> sin puntos fuera de límites, pero 5,1 % queda sobre la meta de 5 %.</li>
+<li><span class="badge leve">En control</span> <b>Temperatura:</b> estable y capaz (Cpk 1,65).</li></ul></div>
+</section>
+
+<section id="modelos"><div class="card"><h2>Modelos de la prenda · talla M</h2><div class="mut">Elige un modelo y un color. Toca los puntos numerados para ver qué se controla en cada zona.</div>
+<div class="viewer"><div><div class="stage"><svg id="gv" viewBox="0 0 400 300" role="img" aria-label="Dibujo plano del modelo de calzón elegido"></svg></div><div class="sw" id="sw"></div></div>
+<div><h3 id="mn" style="margin:0 0 4px;font-size:22px"></h3><div class="mut" id="md"></div><div class="plain" id="pinfo"></div><div class="scroll" style="max-height:none;margin-top:10px"><table id="mt"></table></div></div></div></div>
+<div class="card"><h2 id="lh">La línea completa</h2><div class="thumbs" id="thumbs"></div><div class="mut" style="margin-top:8px">El estudio analiza el calzón Clásico talla M; los demás calzones comparten la cintura (66 ± 1 cm), el fijado térmico y las reglas de inspección. La línea ampliada es referencial. Las medidas de tiro, largo y tela son valores de diseño.</div></div></section>
+<section id="ficha"><div class="card"><h2>Ficha técnica del calzón térmico talla M</h2><div class="mut">Los valores marcados como «de diseño» son supuestos del estudio, a reemplazar con la ficha del fabricante.</div><div class="scroll" style="max-height:none"><table><tr><th>Aspecto</th><th>Especificación</th><th>Tipo</th></tr>
+<tr><td>Prenda</td><td>Calzón térmico de tiro medio, talla M (NTP-ISO 8559-2:2020)</td><td>Referencia normativa</td></tr>
+<tr><td>Tela</td><td>Punto de baby alpaca 50 %, lyocell 45 %, elastano 5 %; 180 g/m²</td><td>De diseño</td></tr>
+<tr><td>Elástico de cintura</td><td>Poliamida con elastano, ancho 2,5 cm</td><td>De diseño</td></tr>
+<tr><td>Contorno de cintura relajado</td><td><b>66 ± 1 cm</b> (65 a 67), plano y sin estirar</td><td>CTQ V1 (analizada)</td></tr>
+<tr><td>Altura de tiro delantero</td><td>21 ± 1 cm</td><td>De diseño (no analizada)</td></tr>
+<tr><td>Largo de costura lateral</td><td>17 ± 1 cm</td><td>De diseño (no analizada)</td></tr>
+<tr><td>Costura</td><td>Overlock 4 hilos en laterales; recubierta en elástico; 4 a 5 puntadas por cm</td><td>De diseño</td></tr>
+<tr><td>Fijado térmico</td><td><b>150 ± 5 °C</b>, contacto de 12 s</td><td>CTQ V2 (analizada)</td></tr>
+<tr><td>Defectos admitidos (AQL)</td><td>Críticos 0 %; graves hasta 2,5 %; leves hasta 4,0 %</td><td>Eurofins (s. f.)</td></tr></table></div></div>
+<div class="card"><h2>Clasificación de defectos</h2><div class="plain" style="margin:0 0 8px">Prenda defectuosa (V3) = al menos un defecto crítico o grave. Los leves solo cuentan en V4.</div><div class="scroll" style="max-height:none"><table><tr><th>Defecto</th><th>Definición operativa</th><th>Clase</th><th>Destino</th></tr>
+<tr><td>Costura saltada</td><td>Puntadas omitidas; costura abierta o hueco de 5 mm o más</td><td><span class="badge grave">Grave</span></td><td>Reproceso o descarte</td></tr>
+<tr><td>Elástico torcido</td><td>Giro o pliegue visible con la prenda estirada a 66 cm</td><td><span class="badge grave">Grave</span></td><td>Reproceso</td></tr>
+<tr><td>Hilo suelto</td><td>Hilo sin cortar de más de 1 cm</td><td><span class="badge leve">Leve</span></td><td>Se corta en acabado</td></tr>
+<tr><td>Encaje rasgado</td><td>Rotura o hebra jalada de más de 2 mm</td><td><span class="badge grave">Grave</span></td><td>Descarte</td></tr>
+<tr><td>Mancha</td><td>Visible a 50 cm con luz normal</td><td><span class="badge leve">Leve</span> (grave en zona de piel)</td><td>Lavado o descarte</td></tr>
+<tr><td>Aguja o fragmento metálico</td><td>Cualquier resto de aguja en la prenda</td><td><span class="badge crit">Crítico</span></td><td>Retener lote y detector de metales</td></tr></table></div></div>
+<div class="card"><h2>Plan de medición</h2><div class="scroll" style="max-height:none"><table><tr><th>Variable</th><th>Instrumento</th><th>Método</th><th>Quién y cuándo</th><th>Criterio</th></tr>
+<tr><td>V1 Contorno</td><td>Cinta métrica flexible, 0,1 cm</td><td>Prenda plana, sin estirar; borde superior del elástico de lado a lado, duplicado</td><td>Inspectora de línea, 5 prendas cada hora</td><td>65 a 67 cm</td></tr>
+<tr><td>V2 Temperatura</td><td>Termopar tipo K, 0,1 °C</td><td>Prensa cargada, tras 15 min de precalentamiento</td><td>Operaria de prensa, cada hora</td><td>145 a 155 °C</td></tr>
+<tr><td>V3 Defectuosas</td><td>Lista de verificación, luz de 1 000 lux</td><td>Inspección visual al 100 % del lote</td><td>Inspectora final, cada lote</td><td>Máx. 5 % (meta 2,5 %)</td></tr>
+<tr><td>V4 Defectos</td><td>Misma lista</td><td>Conteo en 50 prendas seguidas</td><td>Inspectora final, cada día</td><td>DHU máx. 12</td></tr></table></div></div>
+<div class="card"><h2>Plan de reacción</h2><div class="scroll" style="max-height:none"><table><tr><th>Señal</th><th>Primera acción (15 min)</th><th>Quién decide</th><th>Cierre</th></tr>
+<tr><td>V1 punto fuera</td><td>Detener unión, medir 5 prendas más; verificar plantilla y elástico</td><td>Supervisora</td><td>Dos subgrupos seguidos dentro de límites</td></tr>
+<tr><td>V1 racha de 8</td><td>Revisar tensión del elástico; recentrar en 66 cm</td><td>Jefa de producción</td><td>Media 66,0 ± 0,1 cm</td></tr>
+<tr><td>V2 fuera de 147 a 153 °C</td><td>Detener prensa; comprobar termopar y recalibrar</td><td>Mantenimiento</td><td>Dos lecturas en 150 ± 3 °C</td></tr>
+<tr><td>V3 p &gt; 5 %</td><td>Retener lote; inspeccionar rollo de elástico</td><td>Control de calidad</td><td>Informe del lote</td></tr>
+<tr><td>V4 DHU &gt; 12</td><td>Cambiar agujas; revisar tensión de hilo y puntadas por cm</td><td>Mantenimiento y supervisora</td><td>DHU bajo 12 por 3 días</td></tr>
+<tr><td>Defecto crítico</td><td>Retener todo el lote; detector de metales</td><td>Gerencia</td><td>0 hallazgos</td></tr></table></div></div>
+<div class="card"><h2>Metas de mejora</h2><div class="scroll" style="max-height:none"><table><tr><th>Qué hacer</th><th>Meta</th><th>Responsable</th><th>Plazo</th></tr>
+<tr><td>Recentrar la cintura</td><td>Media 66,0 ± 0,1 cm; Cpk ≥ 1,33 (hoy 0,99)</td><td>Jefa de producción</td><td>2 semanas</td></tr>
+<tr><td>Atacar la costura saltada</td><td>Bajo 20 % de los defectos (hoy 35,8 %)</td><td>Mantenimiento</td><td>1 mes</td></tr>
+<tr><td>Probar cada lote de elástico</td><td>Cero lotes fuera de tolerancia</td><td>Almacén y calidad</td><td>2 semanas</td></tr>
+<tr><td>Reducir defectuosas</td><td>p ≤ 2,5 % (hoy 4,4 % y 5,1 %)</td><td>Control de calidad</td><td>3 meses</td></tr>
+<tr><td>Bajar el DHU de costura</td><td>DHU ≤ 12 (hoy 13,4 y 17,8)</td><td>Supervisora</td><td>1 mes</td></tr>
+<tr><td>Evaluar el sistema de medición (R&amp;R)</td><td>Menos de 10 % de la tolerancia</td><td>Jefa de calidad</td><td>2 meses</td></tr></table></div></div></section>
+<section id="graficos">
+<nav id="vars"></nav>
+<nav id="fase"></nav>
+<div class="card"><h2 id="gt"></h2><div class="mut" id="leg"></div><div id="ch"></div><div class="plain" id="gp"></div>
+<details><summary>Ver los datos en tabla</summary><div class="scroll" id="tb"></div></details></div>
+<div class="card" id="gi"><h2>Cómo interpretarlo y qué decir</h2><div class="grid two"><div><h3 style="margin:0 0 6px;font-size:16px">Cómo se interpreta</h3><ul id="gic"></ul></div><div><h3 style="margin:0 0 6px;font-size:16px">Qué decir al explicarlo</h3><div class="plain" id="giq" style="margin-top:0"></div></div></div>
+<div style="margin-top:12px"><button id="tosim">▶ Probar con una simulación</button> <span class="mut">Cambia el proceso a propósito y mira cuándo reacciona el gráfico.</span></div></div>
+</section>
+
+<section id="fallas"><div class="card"><h2>¿Qué falla se repite más? (Pareto)</h2><div id="par"></div>
+<div class="plain">Las tres primeras fallas suman el 77,6 %. Empezar por la costura saltada es la decisión que más problema quita.</div></div></section>
+
+<section id="simulacion"><div class="card"><h2>Laboratorio de simulación</h2><div class="plain" style="margin:0 0 10px">Aquí tú cambias el proceso a propósito. Los primeros 10 puntos son normales; desde el punto 11 se aplica el cambio que elijas. Los límites son los de la Fase I y no se recalculan: así se ve si el gráfico reacciona.</div>
+<div class="grid two"><div><label class="mut">Variable</label><div id="lv" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px"></div>
+<label class="mut" id="lsl">Corrimiento</label><input type="range" id="lsh" min="0" max="12" value="0" style="padding:0"><div id="lshv" class="mut"></div>
+<label class="mut" style="display:block;margin-top:8px" id="lsl2">Dispersión (×)</label><input type="range" id="lsp" min="10" max="20" value="10" style="padding:0"><div id="lspv" class="mut"></div></div>
+<div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="lgo">▶ Simular otra muestra</button><button id="l0">Sin cambio</button><button id="lbig">Cambio grande</button></div><div class="mut" style="margin-top:6px" id="lseed"></div><div class="plain" id="lver"></div></div></div></div>
+<div class="card"><h2 id="lt"></h2><div class="mut" id="llg">● normal   ■ rojo: fuera de límites   ◆ naranja: racha de 8 puntos</div><div id="lch"></div>
+<div class="grid" id="lkp" style="margin-top:8px"></div></div></section>
+<section id="argumentos"><div class="grid two">
+<div class="card"><h2>Capaz no es lo mismo que estable</h2>Fase I: media 66,00 cm y Cpk <b>1,46</b> (nivel sigma 4,37). Si la media se queda en 66,32 cm, el Cpk baja a <b class="warn">0,99</b> (nivel sigma 2,96).</div>
+<div class="card"><h2>El gráfico avisa antes del rechazo</h2>Las 50 cinturas de la Fase II cumplen 65 a 67 cm (máxima: 66,91), pero 6 subgrupos ya pasan el límite de control.</div>
+<div class="card"><h2>Estable no es lo mismo que bueno</h2>La proporción de prendas malas está bajo control, con 5,1 % en la Fase II. La meta es máximo 5 %.</div>
+<div class="card"><h2>Contar fallas dice algo más</h2>Los defectos de costura muestran una racha que el gráfico de prendas defectuosas no refleja.</div></div>
+<div class="card"><h2>Qué hacer</h2><table><tr><th>Problema</th><th>Causa supuesta</th><th>Acción</th></tr>
+<tr><td>Cintura grande</td><td>Plantilla, elástico u operaria sin práctica</td><td>Verificar plantilla, probar cada lote de elástico, capacitar</td></tr>
+<tr><td>Temperatura fuera</td><td>Termostato o encendido tardío</td><td>Precalentar y calibrar la prensa</td></tr>
+<tr><td>Fallas de costura</td><td>Aguja dañada o desajuste</td><td>Cambiar agujas y dar mantenimiento</td></tr></table></div></section>
+
+<section id="estudios"><div class="card"><h2>Estudios similares</h2><div class="scroll"><table><tr><th>Estudio</th><th>Lugar</th><th>Hallazgo</th></tr>
+<tr><td><a href="https://revistas.unjfsc.edu.pe/index.php/EPIGMALION/article/download/471/508">León Lescano et al. (2018)</a></td><td>Lima</td><td>Cpk de ancho de espalda: de 0,23 a 0,95</td></tr>
+<tr><td><a href="https://doi.org/10.15381/idata.v20i2.13955">Pérez Gao (2017)</a></td><td>Perú</td><td>Reproceso: de 27,6 % a 20,4 %</td></tr>
+<tr><td><a href="https://doi.org/10.22531/muglajsci.1316596">Ural y Elmalı (2023)</a></td><td>Turquía</td><td>Cinco operaciones: cerca del 68 % de fallas</td></tr>
+<tr><td><a href="https://muhendislik.cu.edu.tr//storage/Dergi/38-1-2023/19.pdf">Kumaş y Duru Baykal (2023)</a></td><td>Turquía</td><td>Tres operaciones: 42,6 % de fallas</td></tr>
+<tr><td><a href="https://doi.org/10.14807/ijmp.v8i4.650">Rahman et al. (2017)</a></td><td>Bangladesh</td><td>Nivel sigma: de 1,7 a 3,4</td></tr></table></div>
+<div class="mut">La comparación es orientativa: las variables de planta de Maison Suri son modeladas, no medidas.</div></div></section>
+
+<section id="mercado"><div class="card"><h2>¿Y frente al mercado real?</h2>
+<div class="plain" style="margin:0 0 10px">Las variables de planta de Maison Suri están modeladas con simulación (semilla 231), porque la empresa no publica sus mediciones. Esta pestaña las compara con referencias reales de lencería para saber si las metas son realistas.</div>
+<div class="scroll"><table><tr><th>Indicador</th><th>Maison Suri (simulado)</th><th>Referencia real</th><th>Lectura</th></tr>
+<tr><td>Prendas defectuosas</td><td>4,9 % en total; 5,1 % en la Fase II</td><td>AQL (Eurofins): práctica de 0 % críticos, 2,5 % graves y 4,0 % leves</td><td>Nuestras defectuosas son graves (no se pueden vender), así que superan el 2,5 %.</td></tr>
+<tr><td>Defectos por 100 prendas (DHU)</td><td>13,4 en la Fase I; 17,8 en la Fase II</td><td>DHU (Scan ERP, 2026): hasta 7 excelente y hasta 12 bueno</td><td>Está por encima de lo bueno y empeora en la Fase II.</td></tr>
+<tr><td>Tolerancia de medida</td><td>±1 cm en la cintura</td><td>Ajuste de una prenda íntima; no hay norma pública, se asume más estricta que ±2 cm</td><td>Por eso el Cpk exige un proceso muy centrado.</td></tr>
+<tr><td>Talla M</td><td>Prenda de 66 cm medida relajada</td><td>Cintura del cuerpo en talla M: 68 a 72 cm (Loow) y 69 a 73 cm (Skiny)</td><td>Es coherente: el elástico se estira sobre el cuerpo.</td></tr>
+<tr><td>Mercado de la alpaca</td><td>Calzones térmicos de baby alpaca</td><td>Perú exportó US$ 54,8 millones en prendas de alpaca en 2024 (CIEN-ADEX)</td><td>Es un mercado pequeño y de calidad: un rechazo cuesta fibra cara.</td></tr></table></div>
+<div class="plain">Con estas referencias, lo realista sería fijar la meta de prendas defectuosas por debajo de 2,5 % y vigilar el DHU. Los números simulados no cambian; sirven de punto de partida.</div>
+<div class="mut">Fuentes: <a href="https://www.eurofins.com/assurance/consumer-products/resources/articles/explaining-acceptance-quality-limit-aql/">Eurofins (AQL)</a>, <a href="https://scan-erp.web.app/blog/dhu-benchmarks-garment-factory-2026.html">Scan ERP (DHU)</a>, <a href="https://www.loow.com/pages/size-guide-loow-womens-underwear">Loow</a> y <a href="https://skiny.com/pages/size-guide">Skiny</a> (tallas), INACAL NTP-ISO 8559-2:2020, CIEN-ADEX (2025).</div></div></section>
+<section id="capacidad"><div class="card"><h2>Capacidad y nivel Seis Sigma</h2><div class="mut">Cpk desde 1,33 se considera capaz. Nivel sigma de corto plazo = 3 × Cpk.</div>
+<div class="scroll"><table><tr><th>Indicador</th><th>Cintura Fase I</th><th>Cintura Fase II</th><th>Temperatura Fase I</th><th>Temperatura Fase II</th></tr>
+<tr><td>Media</td><td>66,00</td><td>66,32</td><td>150,06</td><td>149,82</td></tr>
+<tr><td>Cp</td><td>1,46</td><td>1,46</td><td>1,67</td><td>1,67</td></tr>
+<tr><td>Cpk</td><td>1,46</td><td class="warn">0,99</td><td>1,65</td><td>1,61</td></tr>
+<tr><td>Ppk</td><td>1,45</td><td>0,78</td><td>1,62</td><td>1,75</td></tr>
+<tr><td>Nivel sigma (corto plazo)</td><td>4,37</td><td class="warn">2,96</td><td>4,94</td><td>4,82</td></tr>
+<tr><td>Fuera de especificación (ppm)</td><td>12</td><td class="warn">1562</td><td>1</td><td>1</td></tr>
+<tr><td>Rendimiento</td><td>99,999 %</td><td>99,844 %</td><td>100,000 %</td><td>100,000 %</td></tr></table></div>
+<div class="plain">Mientras el proceso estuvo estable, la cintura era capaz (Cpk 1,46). Con la media de la Fase II (66,32 cm) baja a 0,99: unas 1562 prendas por millón fuera de medida, frente a 12.</div></div>
+<div class="grid two"><div class="card"><h2>Prendas defectuosas</h2>p̄ = 4,42 % (Fase I depurada) y 5,15 % en Fase II. Nivel sigma 3,20 (3,13 en Fase II). Meta 5 %; referencia AQL 2,5 %.</div>
+<div class="card"><h2>Defectos de costura</h2>c̄ = 6,71 por 50 prendas. DHU: 13,42 en Fase I y 17,80 en Fase II. Referencia: hasta 12 es bueno.</div></div>
+<div class="card"><h2>Plan DMAIC</h2><table><tr><th>Etapa</th><th>Qué se hizo</th></tr><tr><td>Definir</td><td>Problema, 4 variables críticas y especificaciones con referencias de mercado</td></tr><tr><td>Medir</td><td>Subgrupos de 5 prendas y lotes diarios</td></tr><tr><td>Analizar</td><td>Gráficos de control, capacidad, Pareto y 6M</td></tr><tr><td>Mejorar</td><td>Recentrar cintura, atacar costura saltada, calibrar prensa</td></tr><tr><td>Controlar</td><td>Gráficos en línea con alerta ante punto fuera o racha de 8</td></tr></table></div></section>
+<section id="lenceria"><div class="card"><h2>El mercado real de la lencería peruana</h2><div class="plain" style="margin:0 0 10px">Cifras reales publicadas por ADEX y la prensa económica. Son totales por periodo, no series mensuales, por eso no se usan en un gráfico de control.</div>
+<h3 style="margin:8px 0 4px;font-size:15px">Exportación de lencería, enero–octubre (US$ millones)</h3>
+<div style="margin:6px 0"><div class="mut">2023 · 3,9</div><div style="height:18px;border-radius:0 4px 4px 0;background:var(--mut);width:71%"></div></div>
+<div style="margin:6px 0"><div class="mut">2025 · más de 5,4 (+11,5 % frente a 2024)</div><div style="height:18px;border-radius:0 4px 4px 0;background:var(--wine);width:98%"></div></div>
+<div class="scroll"><table><tr><th>Dato</th><th>Cifra</th><th>Fuente</th></tr>
+<tr><td>Exportación 2023 (ene–oct)</td><td>US$ 3,889 millones; Chile compró más de la mitad</td><td>ADEX, citado por Infobae (2024)</td></tr>
+<tr><td>Exportación 2025 (ene–oct)</td><td>Más de US$ 5,4 millones (+11,5 %); US$ 5,5 millones en otra nota</td><td>ADEX, citado por Perú21 y Gestión (2025)</td></tr>
+<tr><td>Ropa interior femenina de punto de algodón</td><td>Casi US$ 3,8 millones (+19 %), 68,8 % del total</td><td>ADEX, citado por Perú21 (2025)</td></tr>
+<tr><td>Mercado interno</td><td>Cerca de S/ 1 000 millones al año; más de 5 000 mypes</td><td>Produce, citado por América Retail (2025)</td></tr>
+<tr><td>Exportadoras</td><td>Drodry F S.A.C., Quale Vest S.A.C., Lives S.A.C.</td><td>Perú21 (2025)</td></tr>
+<tr><td>Competencia</td><td>Leonisa pasa de 10 a 40 tiendas</td><td>Gestión (2026)</td></tr></table></div>
+<div class="plain">Entre enero–octubre de 2023 y 2025 la exportación creció cerca de 39 % (cálculo propio con las dos cifras). Dos tercios son ropa interior de algodón; un calzón térmico de baby alpaca sería un nicho de mayor precio (supuesto), donde un rechazo cuesta fibra cara. Más demanda y más competencia hacen que la regularidad de la medida y de la costura sea un argumento comercial.</div></div></section>
+<section id="mejora"><div class="card"><h2>Después de las mejoras (Fase III)</h2>
+<div class="plain" style="margin:0 0 10px">Se proyectaron 15 periodos más, suponiendo que ya se aplicaron las acciones: recentrar la cintura (plantilla y tensión del elástico), cambiar agujas y dar mantenimiento, inspeccionar el elástico al recibirlo. Los límites son los de la Fase I. Es una proyección (semilla 232), no una medición.</div>
+<div class="scroll"><table><tr><th>Indicador</th><th>Antes (Fase II)</th><th>Después (Fase III)</th><th>Cambio</th></tr>
+<tr><td>Cintura: media</td><td>66,32 cm</td><td>66,01 cm</td><td class="ok">Vuelve a 66</td></tr>
+<tr><td>Cintura: Cpk</td><td class="warn">0,99</td><td class="ok">1,38</td><td>Pasa de no capaz a capaz (≥ 1,33)</td></tr>
+<tr><td>Cintura: nivel sigma</td><td>2,96</td><td>4,15</td><td>+1,20</td></tr>
+<tr><td>Cintura: fuera de medida (ppm)</td><td>1562</td><td>38</td><td class="ok">Baja de 1562 a 38</td></tr>
+<tr><td>Subgrupos fuera de límites</td><td>6 de 10</td><td>0 de 15</td><td class="ok">Proceso otra vez estable</td></tr>
+<tr><td>Temperatura: Cpk</td><td>1,61</td><td>1,69</td><td>Se mantiene</td></tr>
+<tr><td>Prendas defectuosas</td><td class="warn">5,1 %</td><td class="ok">3,0 %</td><td>Baja 2,2 puntos; ya no supera el 5 %, aunque sigue sobre el 2,5 % de referencia</td></tr>
+<tr><td>Defectos por 100 prendas (DHU)</td><td class="bad">17,8</td><td class="ok">8,8</td><td>Pasa a la banda «bueno» (hasta 12)</td></tr></table></div>
+<div class="plain">Si las acciones funcionan, la cintura vuelve al centro, el DHU baja de 17,8 a 8,8 y las prendas defectuosas a 3,0 %. Para llegar a 2,5 % haría falta una segunda ronda de mejora. Es un escenario proyectado: con mediciones reales habría que comprobarlo.</div></div>
+<div class="card"><h2>Antes y después en el gráfico</h2><div class="mut">La línea punteada separa lo ocurrido (Fase II) de lo proyectado (Fase III). Límites de la Fase I.</div><div id="mj"></div></div></section>
+<section id="probar"><div class="grid two">
+<div class="card"><h2>Prueba 5 cinturas</h2><label for="m">Medidas en cm, separadas por espacios</label><input id="m" value="66.1 66.4 65.9 66.3 66.2"><div class="plain" id="mr" aria-live="polite"></div></div>
+<div class="card"><h2>Prueba un lote</h2><label for="ln">Prendas revisadas</label><input id="ln" type="number" min="1" value="200"><label for="ld">Prendas defectuosas</label><input id="ld" type="number" min="0" value="10"><div class="plain" id="lr" aria-live="polite"></div></div></div>
+<div class="mut">Compara tus valores con los límites de la Fase I de este ejemplo. Para un taller real hay que calcular límites con sus propios datos.</div></section>
+<div class="mut" style="margin:10px 0">Variables de planta modeladas con simulación (semilla 231; Fase III, semilla 232); especificaciones y contexto de mercado con referencias reales de lencería.</div></main><div id="tip"></div>
+<script>
+const D={"w": [[65.91, 66.71, 66.03, 66.14, 65.91], [65.8, 65.98, 66.01, 65.83, 65.71], [66.24, 65.8, 66.33, 65.3, 66.18], [66.21, 65.97, 66.41, 66.02, 66.0], [65.87, 66.06, 65.62, 66.36, 65.98], [66.13, 66.43, 65.89, 65.53, 66.0], [66.27, 65.79, 66.09, 66.26, 66.31], [65.82, 66.05, 66.15, 65.7, 66.09], [65.87, 66.25, 65.87, 65.84, 65.93], [65.88, 65.7, 65.76, 66.06, 65.81], [66.39, 65.88, 66.35, 65.96, 66.18], [66.54, 66.88, 66.72, 66.81, 67.15], [65.77, 66.03, 65.6, 65.62, 65.93], [65.83, 66.01, 66.0, 65.83, 65.94], [65.94, 65.99, 66.11, 65.8, 66.25], [65.9, 65.91, 65.6, 66.14, 66.3], [65.85, 66.08, 66.06, 65.76, 65.98], [66.09, 66.07, 66.23, 65.9, 65.48], [66.21, 66.02, 67.35, 66.25, 66.2], [66.02, 65.77, 66.28, 65.96, 66.08], [66.04, 65.95, 65.91, 65.75, 66.45], [66.0, 65.81, 66.42, 66.33, 66.02], [66.21, 66.01, 66.14, 65.79, 66.25], [65.91, 65.93, 65.86, 65.74, 66.0], [66.26, 66.1, 66.06, 66.03, 66.43], [66.26, 65.92, 66.16, 65.69, 65.95], [66.27, 66.26, 65.93, 66.15, 66.02], [66.36, 66.08, 66.63, 65.7, 66.16], [66.19, 66.07, 66.28, 66.55, 66.43], [66.79, 66.35, 66.42, 66.34, 66.64], [66.37, 65.94, 66.62, 66.77, 66.4], [66.61, 65.79, 66.23, 66.79, 66.26], [66.67, 66.15, 66.54, 66.29, 66.57], [66.28, 66.36, 66.91, 66.12, 66.34], [66.53, 66.35, 66.48, 66.86, 66.39]], "t": [149.3, 148.9, 149.1, 150.0, 149.5, 150.9, 149.9, 149.4, 149.8, 151.2, 151.0, 149.8, 149.4, 144.7, 150.5, 151.2, 155.0, 150.0, 151.1, 150.4, 153.0, 150.2, 149.8, 150.3, 151.1, 148.8, 150.4, 147.8, 150.1, 148.8, 149.2, 149.9, 148.6, 148.8, 149.5, 150.0, 150.0, 150.8, 149.7, 151.7], "n": [202, 197, 188, 192, 200, 184, 183, 212, 207, 214, 200, 182, 185, 188, 215, 210, 212, 207, 214, 211, 188, 211, 187, 214, 185, 220, 191, 214, 199, 198, 198, 190, 200, 201, 210], "d": [7, 6, 7, 5, 14, 13, 7, 10, 8, 8, 7, 7, 8, 24, 11, 12, 6, 9, 5, 15, 11, 10, 10, 8, 8, 10, 7, 10, 9, 7, 15, 10, 13, 6, 17], "c": [5, 7, 7, 6, 5, 3, 6, 8, 18, 5, 7, 7, 2, 7, 5, 8, 9, 7, 10, 7, 6, 7, 10, 11, 6, 4, 7, 8, 14, 11, 11, 12, 10, 7, 5], "X1": 66.0011304347826, "R1": 0.531739130434784, "T1": 150.0607142857143, "MR1": 1.127999999999994, "P1": 0.04416666666666667, "C1": 6.708333333333333, "par": [["Costura saltada", 96], ["Elástico torcido", 67], ["Hilo suelto", 45], ["Encaje rasgado", 32], ["Mancha", 18], ["Otros", 10]]};
+const $=s=>document.querySelector(s),f=(x,k=2)=>x.toFixed(k).replace('.',','),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const xb=D.w.map(mean),rg=D.w.map(a=>Math.max(...a)-Math.min(...a)),mr=D.t.map((v,i)=>i?Math.abs(v-D.t[i-1]):null),p=D.d.map((v,i)=>v/D.n[i]);
+const fx=(v)=>()=>v;
+const V=[
+{n:'1. Cintura (promedio)',u:'cm',y:xb,cl:fx(D.X1),hi:fx(D.X1+.577*D.R1),lo:fx(D.X1-.577*D.R1),s:25,k:2,x:'Subgrupo de 5 prendas',p:'Cada punto es el promedio de cinco cinturas. Al final los puntos suben: las prendas salen más grandes.'},
+{n:'1b. Cintura (rango)',u:'cm',y:rg,cl:fx(D.R1),hi:fx(2.114*D.R1),lo:fx(0),s:25,k:2,x:'Subgrupo',p:'Muestra cuánto se diferencian las cinco prendas entre sí. Esa dispersión se mantiene salvo en el subgrupo 19.'},
+{n:'2. Temperatura',u:'°C',y:D.t,cl:fx(D.T1),hi:fx(D.T1+2.66*D.MR1),lo:fx(D.T1-2.66*D.MR1),s:30,k:1,x:'Lectura',p:'La prensa trabaja cerca de 150 °C. Hubo una lectura muy fría y otra muy caliente al inicio.'},
+{n:'2b. Rango móvil',u:'°C',y:mr,cl:fx(D.MR1),hi:fx(3.267*D.MR1),lo:fx(0),s:30,k:1,x:'Lectura',p:'Es el salto de temperatura entre una lectura y la siguiente.'},
+{n:'3. Prendas defectuosas',u:'%',y:p.map(v=>v*100),cl:fx(D.P1*100),hi:i=>100*(D.P1+3*Math.sqrt(D.P1*(1-D.P1)/D.n[i])),lo:i=>100*Math.max(0,D.P1-3*Math.sqrt(D.P1*(1-D.P1)/D.n[i])),s:25,k:1,x:'Lote diario',p:'De cada 100 prendas, unas 5 salen mal. El lote 14 llegó a casi 13.'},
+{n:'4. Defectos de costura',u:'defectos',y:D.c,cl:fx(D.C1),hi:fx(D.C1+3*Math.sqrt(D.C1)),lo:fx(Math.max(0,D.C1-3*Math.sqrt(D.C1))),s:25,k:0,x:'Muestra de 50 prendas',p:'Cuenta las fallas en 50 prendas. Hacia el final hay ocho muestras seguidas sobre lo habitual.'}];
+function flags(v){const out=v.y.map((y,i)=>y!=null&&(y>v.hi(i)+1e-9||y<v.lo(i)-1e-9)),run=v.y.map(()=>false);
+ if(![1,3].includes(V.indexOf(v)))for(let i=0;i+8<=v.y.length;i++){const s=v.y.slice(i,i+8).map((y,j)=>Math.sign(y-v.cl(i+j)));if(i>=v.s&&Math.abs(s.reduce((a,b)=>a+b,0))==8)for(let j=i;j<i+8;j++)run[j]=true}
+ return{out,run}}
+let cur=0,fase='Todo';
+function tipOn(e,t){const b=$('#tip');b.textContent=t;b.style.display='block';b.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';b.style.top=(e.clientY+12)+'px'}
+const INT=[{"c": ["La línea central (LC = 66,00 cm) es lo habitual; entre LCI 65,69 y LCS 66,31 está la variación normal.", "Un cuadrado rojo es un subgrupo fuera de límites: señal de causa especial.", "Un rombo naranja es parte de una racha de 8 puntos al mismo lado: el proceso se movió aunque no salga de límites.", "Fase I: los subgrupos 12 y 19 estaban fuera, se quitaron y los límites se recalcularon. Fase II: se vigila con esos límites."], "q": "Este gráfico vigila el promedio de la cintura. En la Fase I el proceso es estable, salvo dos causas especiales que identifiqué y quité. En la Fase II los puntos suben: seis subgrupos pasan el límite superior y hay una racha de 8. La media pasó de 66,00 a 66,32 cm. Todas las prendas aún cumplen 65 a 67 cm, pero el proceso ya se movió y el Cpk bajó de 1,46 a 0,99."}, {"c": ["Mide cuánto se diferencian entre sí las cinco prendas de cada subgrupo.", "Se lee junto al gráfico del promedio: si el rango es estable, el problema es de centrado y no de dispersión.", "El límite inferior es 0 porque el rango no puede ser negativo."], "q": "El rango se mantiene estable salvo en el subgrupo 19, la operaria nueva. Por eso el problema de la Fase II es de centrado: se arregla recentrando la cintura, no cambiando la máquina."}, {"c": ["Cada punto es una lectura individual de la prensa (gráfico I). LC = 150,06 °C; límites de 147,1 a 153,0 °C.", "Las lecturas 14 (144,7 °C) y 17 (155,0 °C) son causas especiales de la Fase I.", "Los límites de control son más estrechos que la especificación (145 a 155 °C): avisan antes de salir de especificación."], "q": "La prensa trabaja a 150 °C con poca variación. Hubo dos lecturas fuera, por encendido tardío y por termostato mal regulado. Tras quitarlas el proceso es estable y capaz, con Cpk de 1,65."}, {"c": ["Es el salto entre una lectura y la siguiente.", "Sirve para estimar la variación y construir los límites del gráfico de lecturas individuales.", "Un salto grande aislado suele marcar un evento puntual."], "q": "El rango móvil muestra que los saltos grandes se dan en torno a las lecturas 14 y 17; el resto del tiempo la temperatura cambia poco."}, {"c": ["Cada punto es la proporción de prendas malas de un lote. Como el lote cambia de tamaño (180 a 220), los límites se mueven (gráfico p).", "LC = 4,4 % tras quitar el lote 14 (12 %, por un rollo de elástico defectuoso).", "Estar bajo control no significa estar bien: hay que comparar con la meta de 5 % y con la referencia AQL de 2,5 %."], "q": "Las prendas defectuosas son estables: en la Fase II ningún lote pasa el límite. Pero el 5,1 % de la Fase II queda sobre la meta de 5 % y sobre el 2,5 % de la referencia AQL. Estable no es lo mismo que bueno."}, {"c": ["Cuenta los defectos en una muestra fija de 50 prendas (gráfico c). LC = 6,7 y LCS = 14,5.", "El DHU (defectos por 100 prendas) es el doble del conteo: 13,4 en la Fase I.", "Una racha de 8 muestras seguidas sobre la línea central indica que el nivel de fallas subió."], "q": "Los defectos de costura no pasan el límite, pero hay una racha de 8 muestras seguidas sobre la línea central: el DHU sube de 13,4 a 17,8, sobre el 12 que se considera bueno. Es un aviso temprano: toca cambiar agujas y revisar la tensión del hilo."}];
+function showInt(){const q=INT[cur];$('#gic').innerHTML=q.c.map(x=>`<li style="margin:5px 0">${x}</li>`).join('');$('#giq').textContent='«'+q.q+'»'}
+function draw(){showInt();const v=V[cur],F=flags(v),W=900,H=340,L=48,R=70,T=14,B=38;
+ const idx=v.y.map((_,i)=>i).filter(i=>v.y[i]!=null&&(fase=='Todo'||(fase=='Fase I'?i<v.s:i>=v.s)));
+ const all=idx.flatMap(i=>[v.y[i],v.hi(i),v.lo(i)]);let a=Math.min(...all),z=Math.max(...all),pad=(z-a)*.08;a-=pad;z+=pad;
+ const X=k=>L+(W-L-R)*(k+.5)/idx.length,Y=y=>T+(H-T-B)*(z-y)/(z-a);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de control: ${v.n}">`;
+ const k2=idx.findIndex(i=>i>=v.s);if(k2>=0){const x0=X(k2)-(W-L-R)/idx.length/2;s+=`<rect x="${x0}" y="${T}" width="${W-R-x0}" height="${H-T-B}" fill="var(--zone)"/><text x="${x0+6}" y="${T+12}">Fase II (vigilancia)</text>`}
+ for(let j=0;j<=4;j++){const y=a+(z-a)*j/4;s+=`<text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${f(y,v.k==0?0:1)}</text><line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/>`}
+ for(const[fn,l,c,d]of[[v.hi,'LCS','var(--bad)','6 4'],[v.cl,'LC','var(--mut)',''],[v.lo,'LCI','var(--bad)','6 4']]){s+=`<polyline fill="none" stroke="${c}" stroke-dasharray="${d}" points="${idx.map((i,k)=>X(k)+','+Y(fn(i))).join(' ')}"/><text x="${W-R+4}" y="${Y(fn(idx.at(-1)))+4}">${l} ${f(fn(idx.at(-1)),v.k==0?1:2)}</text>`}
+ s+=`<polyline fill="none" stroke="var(--s)" stroke-width="2" points="${idx.map((i,k)=>X(k)+','+Y(v.y[i])).join(' ')}"/>`;
+ idx.forEach((i,k)=>{const x=X(k),y=Y(v.y[i]),t=`${v.x} ${i+1}: ${f(v.y[i],v.k==0?0:2)} ${v.u}. ${F.out[i]?'Fuera de límites':F.run[i]?'Parte de una racha':'Dentro de lo normal'}`;
+  s+=F.out[i]?`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="var(--bad)"/>`:F.run[i]?`<path d="M${x} ${y-7}l7 7-7 7-7-7z" fill="var(--warn)"/>`:`<circle cx="${x}" cy="${y}" r="4" fill="var(--s)"/>`;
+  s+=`<circle cx="${x}" cy="${y}" r="11" fill="transparent" tabindex="0" data-t="${t}"/>`;if(k%5==0)s+=`<text x="${x}" y="${H-20}" text-anchor="middle">${i+1}</text>`});
+ s+=`<text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle">${v.x}</text></svg>`;
+ $('#ch').innerHTML=s;$('#gt').textContent=v.n+' ('+v.u+')';$('#gp').textContent='En palabras sencillas: '+v.p;
+ $('#leg').textContent='● normal   ■ rojo: fuera de límites   ◆ naranja: racha de 8 puntos';
+ $('#tb').innerHTML=`<table><tr><th>${v.x}</th><th>Valor</th><th>LCI</th><th>LCS</th></tr>${idx.map(i=>`<tr><td>${i+1}</td><td>${f(v.y[i])}</td><td>${f(v.lo(i))}</td><td>${f(v.hi(i))}</td></tr>`).join('')}</table>`}
+function group(id,items,on){const el=$(id);items.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i==0);b.onclick=()=>{[...el.children].forEach(c=>c.setAttribute('aria-pressed',c==b));on(i)};el.appendChild(b)})}
+const pages=["inicio", "modelos", "ficha", "graficos", "fallas", "capacidad", "simulacion", "argumentos", "estudios", "mercado", "lenceria", "mejora", "probar"];const PG=pages;
+group('#nav',["Resumen", "Modelos de la prenda", "Ficha técnica", "Gráficos de control", "Fallas", "Capacidad", "Simulación", "Argumentos", "Estudios", "Mercado", "Mercado de lencería", "Después de mejorar", "Probar"],i=>pages.forEach((q,j)=>$('#'+q).classList.toggle('on',i==j)));$('#inicio').classList.add('on');
+group('#vars',V.map(v=>v.n),i=>{cur=i;draw()});group('#fase',['Todo','Fase I','Fase II'],i=>{fase=['Todo','Fase I','Fase II'][i];draw()});draw();
+document.addEventListener('pointermove',e=>{const t=e.target.dataset?.t;t?tipOn(e,t):$('#tip').style.display='none'});
+document.addEventListener('focusin',e=>{const t=e.target.dataset?.t;if(t){const r=e.target.getBoundingClientRect();tipOn({clientX:r.x,clientY:r.y},t)}});
+$('#kpis').innerHTML=[['Cintura (Cpk Fase I)','1,46','warn','▲ Baja a 0,99 en Fase II'],['Temperatura (Cpk)','1,65','ok','✔ Estable y capaz'],['Prendas defectuosas','4,9 %','ok','✔ Bajo control (340 de 7009)'],['Defectos de costura','268','bad','✖ Racha en Fase II'],['Defectos por 100 prendas','13,4','warn','▲ Sube a 17,8 en Fase II']].map(k=>`<div class="card kpi">${k[0]}<b>${k[1]}</b><span class="st ${k[2]}">${k[3]}</span></div>`).join('');
+const info=['<b>1. Contorno de cintura.</b> Cuánto mide la cintura. Debe estar entre 65 y 67 cm: menos aprieta, más queda flojo.','<b>2. Temperatura de fijado.</b> Calor de la prensa que asienta costuras y elástico. Entre 145 y 155 °C.','<b>3. Prendas defectuosas.</b> Prendas que no se pueden vender, divididas entre las revisadas. Meta: máximo 5 %.','<b>4. Defectos de costura.</b> Cuántas fallas hay en 50 prendas; una prenda puede tener varias.'];
+$('#vinfo').innerHTML=info[0];document.querySelectorAll('.hot').forEach(g=>{const go=()=>$('#vinfo').innerHTML=info[g.dataset.v];g.onclick=go;g.onfocus=go});
+const tot=D.par.reduce((a,b)=>a+b[1],0);let ac=0;$('#par').innerHTML=`<table><tr><th>Falla</th><th style="width:50%">Cantidad</th><th>% acumulado</th></tr>${D.par.map((q,i)=>{ac+=q[1];return`<tr><td>${q[0]}</td><td><span style="display:inline-block;height:14px;border-radius:0 4px 4px 0;background:var(--${i<3?'s':'mut'});width:${q[1]/D.par[0][1]*85}%"></span> ${q[1]}</td><td>${f(100*ac/tot,1)} %</td></tr>`}).join('')}</table>`;
+function test(){const a=$('#m').value.trim().split(/[\s;]+/).map(x=>+x.replace(',','.'));
+ if(a.length!=5||a.some(x=>!isFinite(x)||x<=0))$('#mr').textContent='Escribe exactamente 5 medidas.';else{const m=mean(a),r=Math.max(...a)-Math.min(...a),o=a.filter(x=>x<65||x>67).length;
+ $('#mr').innerHTML=`Promedio ${f(m)} cm, rango ${f(r)} cm.<br>${m>V[0].hi()||m<V[0].lo()||r>V[1].hi()?'<b class="bad">✖ Señal de alerta: revisar el proceso.</b>':'<b class="ok">✔ Dentro de los límites de control.</b>'}<br>${o} prenda(s) fuera de la medida exigida.`}
+ const n=+$('#ln').value,d=+$('#ld').value;if(!(n>0)||!(d>=0)||d>n)$('#lr').textContent='Revisa los números.';else{const q=d/n,u=D.P1+3*Math.sqrt(D.P1*(1-D.P1)/n),l=D.P1-3*Math.sqrt(D.P1*(1-D.P1)/n);
+ $('#lr').innerHTML=`${f(100*q,1)} % defectuosas.<br>${q>u?'<b class="bad">✖ Sobre el límite de control.</b>':q<l?'<b class="warn">▲ Bajo el límite: averiguar qué mejoró.</b>':'<b class="ok">✔ Variación normal.</b>'} ${q>.05?'Supera la meta de 5 %.':'Cumple la meta de 5 %.'}`}}
+['#m','#ln','#ld'].forEach(i=>$(i).oninput=()=>{test();window.claude?.hot?.snapshot?.(()=>({m:$('#m').value,n:$('#ln').value,d:$('#ld').value}))});
+
+
+const M={"w": [[66.24, 66.11, 65.82, 65.95, 65.56], [66.06, 65.76, 66.5, 66.05, 65.82], [66.03, 66.11, 65.76, 65.74, 66.12], [66.64, 66.0, 66.04, 66.18, 66.08], [65.85, 66.11, 65.85, 65.96, 65.95], [65.92, 66.17, 66.01, 66.15, 66.13], [66.03, 65.86, 66.53, 66.31, 66.01], [65.37, 66.15, 66.28, 65.63, 66.21], [66.26, 65.56, 66.05, 66.03, 65.71], [66.39, 65.84, 66.1, 65.89, 66.38], [65.73, 66.24, 66.02, 65.86, 65.92], [66.03, 65.81, 65.86, 65.81, 66.17], [66.0, 65.52, 65.76, 65.78, 66.08], [66.25, 66.1, 65.9, 65.77, 66.13], [65.82, 66.45, 66.34, 66.24, 65.84]], "t": [151.7, 150.1, 150.9, 151.0, 148.5, 149.9, 150.8, 149.4, 148.1, 149.4, 150.3, 149.8, 150.5, 150.3, 150.9], "n": [208, 210, 194, 200, 184, 201, 206, 209, 220, 214, 206, 199, 186, 207, 206], "d": [6, 8, 10, 4, 6, 5, 5, 3, 9, 6, 7, 8, 6, 1, 6], "c": [2, 5, 5, 2, 7, 2, 9, 0, 1, 4, 6, 1, 10, 4, 8]};
+(function(){const w3=M.w.map(mean),t3=M.t,p3=M.d.map((v,i)=>100*v/M.n[i]),c3=M.c;
+ const w2=xb.slice(25),t2=D.t.slice(30),p2=p.slice(25).map(v=>100*v),c2=D.c.slice(25);
+ const defs=[['Cintura (promedio, cm)',w2,w3,()=>D.X1,()=>D.X1+.577*D.R1,()=>D.X1-.577*D.R1,2],['Temperatura (°C)',t2,t3,()=>D.T1,()=>D.T1+2.66*D.MR1,()=>D.T1-2.66*D.MR1,1],['Prendas defectuosas (%)',p2,p3,()=>100*D.P1,()=>100*(D.P1+3*Math.sqrt(D.P1*(1-D.P1)/200)),()=>100*Math.max(0,D.P1-3*Math.sqrt(D.P1*(1-D.P1)/200)),1],['Defectos de costura por 50 prendas',c2,c3,()=>D.C1,()=>D.C1+3*Math.sqrt(D.C1),()=>Math.max(0,D.C1-3*Math.sqrt(D.C1)),0]];
+ $('#mj').innerHTML=defs.map(([nm,a,b,cl,hi,lo,k])=>{const y=a.concat(b),W=900,H=210,L=46,R=60,T=12,B=26,z0=Math.min(...y,lo())-.14*Math.abs(hi()-lo()),z1=Math.max(...y,hi())+.14*Math.abs(hi()-lo()),X=i=>L+(W-L-R)*(i+.5)/y.length,Y=v=>T+(H-T-B)*(z1-v)/(z1-z0),sx=X(a.length-1)+(W-L-R)/y.length/2;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${nm}: antes y después de mejorar"><rect x="${sx}" y="${T}" width="${W-R-sx}" height="${H-T-B}" fill="var(--zone)"/><text x="${L+6}" y="${H-B-6}">Antes (Fase II)</text><text x="${sx+6}" y="${H-B-6}">Después (Fase III)</text><line x1="${sx}" x2="${sx}" y1="${T}" y2="${H-B}" stroke="var(--mut)" stroke-dasharray="3 4"/>`;
+  for(const[v,l,c,d]of[[hi(),'LCS','var(--bad)','6 4'],[cl(),'LC','var(--mut)',''],[lo(),'LCI','var(--bad)','6 4']])s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="${d}"/><text x="${W-R+4}" y="${Y(v)+4}">${l} ${f(v,k==0?1:2)}</text>`;
+  s+=`<polyline fill="none" stroke="var(--s)" stroke-width="2" points="${y.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+  y.forEach((v,i)=>{const out=v>hi()+1e-9||v<lo()-1e-9;s+=out?`<rect x="${X(i)-5}" y="${Y(v)-5}" width="10" height="10" fill="var(--bad)"/>`:`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="var(--s)"/>`;s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="11" fill="transparent" data-t="${i<a.length?'Antes':'Después'} · ${f(v,k==0?0:2)}${out?' · fuera de límites':''}"/>`});
+  return`<h3 style="margin:10px 0 2px;font-size:15px">${nm}</h3>`+s+'</svg>'}).join('')})();
+
+const MD=[
+{cat:0,id:'Clásico',d:'Tiro medio, el modelo base del estudio. Cubre la cadera sin marcar.',body:'M52 64H348L340 128C290 146 248 192 234 250H166C152 192 110 146 60 128Z',band:'M50 40H350L348 66H52Z',legs:['M60 128C110 146 152 192 166 250','M340 128C290 146 248 192 234 250'],gus:'M171 214H229L234 250H166Z',seam:['M58 70L62 124','M342 70L338 124'],pts:[[200,53],[343,98],[200,160],[108,150]],tiro:'21 cm',lat:'17 cm',leg:'Media',ban:'2,5 cm'},
+{cat:0,id:'Tiro alto',d:'Sube hasta la cintura natural y abriga el abdomen; el más térmico de la línea.',body:'M54 72H346L342 138C292 150 250 196 236 256H164C150 196 108 150 58 138Z',band:'M52 36H348L346 74H54Z',legs:['M58 138C108 150 150 196 164 256','M342 138C292 150 250 196 236 256'],gus:'M170 218H230L236 256H164Z',seam:['M57 78L58 134','M343 78L342 134'],pts:[[200,55],[344,106],[200,168],[106,162]],tiro:'26 cm',lat:'22 cm',leg:'Media',ban:'3,5 cm'},
+{cat:0,id:'Hipster',d:'Lateral más ancho y pierna casi recta; equilibrio entre cobertura y comodidad.',body:'M56 66H344L346 152C300 162 252 190 234 238H166C148 190 100 162 54 152Z',band:'M54 42H346L344 68H56Z',legs:['M54 152C100 162 148 190 166 238','M346 152C300 162 252 190 234 238'],gus:'M171 204H229L234 238H166Z',seam:['M55 72L54 148','M345 72L346 148'],pts:[[200,55],[345,110],[200,160],[106,172]],tiro:'19 cm',lat:'15 cm',leg:'Media-baja',ban:'2,5 cm'},
+{cat:0,id:'Bikini',d:'Corte bajo y lateral estrecho; el más ligero y discreto.',body:'M80 76H320L296 124C262 142 238 172 228 216H172C162 172 138 142 104 124Z',band:'M78 58H322L320 78H80Z',legs:['M104 124C138 142 162 172 172 216','M296 124C262 142 238 172 228 216'],gus:'M174 196H226L228 216H172Z',seam:['M84 82L104 120','M316 82L296 120'],pts:[[200,67],[310,100],[200,150],[132,150]],tiro:'16 cm',lat:'12 cm',leg:'Alta',ban:'1,8 cm'},
+{cat:0,id:'Cachetero',d:'Corte brasileño: cubre menos que el boyshort y sigue la curva del glúteo.',body:'M54 66H346L352 170C310 192 256 198 228 192Q200 234 172 192C144 198 90 192 48 170Z',band:'M52 42H348L346 68H54Z',legs:['M48 170C90 192 144 198 172 192','M352 170C310 192 256 198 228 192'],gus:'',seam:['M52 72L49 166','M348 72L351 166'],pts:[[200,55],[350,120],[200,140],[108,186]],tiro:'18 cm',lat:'14 cm',leg:'Brasileña',ban:'2,5 cm'},
+{cat:0,id:'Boyshort',d:'Corte recto con pierna corta; cubre el muslo y no se enrolla.',body:'M52 66H348L354 198C304 212 254 212 226 204Q200 196 174 204C146 212 96 212 46 198Z',band:'M50 42H350L348 68H52Z',legs:['M46 198C96 212 146 212 174 204','M354 198C304 212 254 212 226 204'],gus:'',seam:['M50 72L47 194','M350 72L353 194'],pts:[[200,55],[351,130],[200,140],[108,205]],tiro:'20 cm',lat:'19 cm',leg:'Recta',ban:'2,5 cm'},
+{cat:0,id:'Tanga',d:'Triángulo frontal y tira posterior fina; sin marcas bajo la ropa ajustada.',body:'M70 70H330L252 190C234 218 216 236 200 246C184 236 166 218 148 190Z',band:'M68 50H332L330 72H70Z',legs:['M72 74L148 190','M328 74L252 190'],gus:'',seam:[],pts:[[200,61],[318,98],[200,150],[128,138]],tiro:'14 cm',lat:'10 cm',leg:'Muy alta',ban:'1,5 cm'},
+{cat:1,id:'Bralette',d:'Top sin aros con copas de punto térmico y tirantes ajustables.',body:'M94 124Q130 112 168 128L192 198Q140 218 96 192ZM306 124Q270 112 232 128L208 198Q260 218 304 192Z',band:'M90 200Q200 232 310 200L308 224Q200 256 92 224Z',legs:['M112 122C108 90 126 66 148 58','M288 122C292 90 274 66 252 58'],gus:'',seam:['M200 188V228'],pts:[[200,240],[300,170],[200,196],[110,160]],rows:[['Contorno bajo el busto (CTQ equivalente)','74 ± 1 cm (diseño)'],['Copa','Triangular, sin aro'],['Tirantes','Ajustables, 1,2 cm'],['Cierre','Sin cierre, elástico continuo']],tiro:'',lat:'',leg:'',ban:'3,0 cm'},
+{cat:1,id:'Camiseta térmica',d:'Manga larga, de baby alpaca y lyocell; primera capa para el frío del altiplano.',body:'M118 62L160 48Q200 72 240 48L282 62L336 192L300 206L272 134V252H128V134L100 206L64 192Z',band:'M128 238H272L272 256H128Z',legs:['M160 48Q200 72 240 48'],gus:'',seam:['M128 134V238','M272 134V238'],pts:[[200,247],[290,170],[200,150],[200,60]],rows:[['Contorno de pecho (CTQ equivalente)','92 ± 1 cm (diseño)'],['Largo total','60 cm (diseño)'],['Manga','Larga, 60 cm (diseño)'],['Cuello','Redondo con ribete']],tiro:'',lat:'',leg:'',ban:''},
+{cat:1,id:'Legging térmico',d:'Pantalón largo ajustado de punto térmico; segunda capa bajo el pantalón.',body:'M110 52H290L306 272H224L200 124L176 272H94Z',band:'M108 34H292L290 54H110Z',legs:['M94 272H176','M224 272H306'],gus:'',seam:['M110 58L97 268','M290 58L303 268'],pts:[[200,44],[298,150],[200,100],[136,264]],rows:[['Contorno de cintura (CTQ equivalente)','64 ± 1 cm (diseño)'],['Largo exterior','98 cm (diseño)'],['Tiro','24 cm (diseño)'],['Bota','Ajustada, con elástico']],tiro:'',lat:'',leg:'',ban:''}];
+const CL=[['Marfil','#efe6d6'],['Arena','#d8c3a0'],['Cacao','#8a6a55'],['Burdeos','#7a2e4d'],['Azul noche','#2a3b5a'],['Grafito','#3a3836']];
+const PI2=[['1. Medida principal','Se mide con cinta, plano y sin estirar, contra la tolerancia de la ficha.'],['2. Costuras','Se cuentan costuras saltadas, hilos sueltos y torceduras en el conteo diario de defectos.'],['3. Fijado térmico','La prensa trabaja a 150 ± 5 °C durante 12 s, igual que en el calzón.'],['4. Acabado','Revisión final al 100 %: manchas, roturas y prendas defectuosas.']];
+const PI=[['1. Contorno de cintura','Se mide con cinta, plano y sin estirar: 65 a 67 cm. Si es menor aprieta; si es mayor se baja.'],['2. Costura lateral','Se cuentan costuras saltadas, hilos sueltos y elástico torcido; en 50 prendas el DHU debe ser 12 o menos.'],['3. Fijado térmico','La prensa trabaja a 150 ± 5 °C durante 12 s: fija elástico y costuras sin dañar la alpaca.'],['4. Acabado y encaje','Revisión final al 100 %: encaje rasgado, manchas y prendas defectuosas (meta de 5 % o menos).']];
+let cm=0,cc=0,cp=0,cat=0;
+function lum(c){const n=parseInt(c.slice(1),16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)}
+function garment(m,col,pts,id){const dk=lum(col)<110;const line=dk?'#d9b97a':'#b8935a';
+ let s=`<defs><pattern id="kn${id}" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 1l3 3 3-3M0 4l3 3 3-3" stroke="#000" stroke-opacity=".10" fill="none" stroke-width=".8"/></pattern><linearGradient id="sh${id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".14"/><stop offset=".35" stop-color="#fff" stop-opacity=".18"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient></defs>`;
+ s+=`<ellipse cx="200" cy="280" rx="130" ry="9" fill="#000" opacity=".08"/>`;
+ s+=`<path d="${m.body}" fill="${col}" stroke="#0004" stroke-width="1.5" stroke-linejoin="round"/><path d="${m.body}" fill="url(#kn${id})"/><path d="${m.body}" fill="url(#sh${id})"/>`;
+ if(m.gus)s+=`<path d="${m.gus}" fill="#fff" opacity=".14" stroke="${line}" stroke-width="1" stroke-dasharray="3 3"/>`;
+ m.seam.forEach(p=>s+=`<path d="${p}" fill="none" stroke="${line}" stroke-width="1.4" stroke-dasharray="5 4"/>`);
+ m.legs.forEach(p=>s+=`<path d="${p}" fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 7" opacity=".95"/><path d="${p}" fill="none" stroke="${line}" stroke-width="1.2" transform="translate(0,-4)" opacity=".7"/>`);
+ s+=`<path d="${m.band}" fill="${col}" stroke="#0005" stroke-width="1.5" stroke-linejoin="round"/><path d="${m.band}" fill="#000" opacity="${dk?.22:.13}"/><path d="${m.band}" fill="url(#sh${id})"/>`;
+ const bb=m.band.match(/M(\d+) (\d+)H(\d+)L(\d+) (\d+)H(\d+)/);if(bb){const y=+bb[2]+(+bb[5]-+bb[2])*.5;s+=`<path d="M${+bb[1]+6} ${y}H${+bb[3]-6}" stroke="${line}" stroke-width="1.3" stroke-dasharray="5 3"/>`}
+ if(pts)m.pts.forEach((p,i)=>s+=`<g class="pt${i==cp?' sel':''}" tabindex="0" role="button" aria-label="${(MD[cm].cat?PI2:PI)[i][0]}" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="14"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle">${i+1}</text></g>`);
+ return s}
+function renderModels(){const m=MD[cm],col=CL[cc][1];
+ $('#gv').innerHTML=garment(m,col,true,'v');
+ $('#gv').querySelectorAll('.pt').forEach(g=>{g.onclick=()=>{cp=+g.dataset.i;renderModels()};g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){cp=+g.dataset.i;renderModels()}}});
+ $('#mn').textContent='Maison Suri '+m.id;$('#md').textContent=m.d;
+ const P_=m.cat?PI2:PI;$('#pinfo').innerHTML='<b>'+P_[cp][0]+'.</b> '+P_[cp][1]+(m.cat?' <span class="mut">Modelo de la línea ampliada: referencial, no analizado en el estudio.</span>':'');
+ const rows_=m.rows||[['Contorno de cintura (CTQ)','<b>66 ± 1 cm</b>'],['Tiro delantero',m.tiro+' <span class="mut">(diseño)</span>'],['Largo de costura lateral',m.lat+' <span class="mut">(diseño)</span>'],['Corte de pierna',m.leg],['Ancho del elástico',m.ban],['Tela','Baby alpaca 50 %, lyocell 45 %, elastano 5 %']];
+ $('#mt').innerHTML='<tr><th>Medida</th><th>Valor</th></tr>'+rows_.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+`<tr><td>Color</td><td>${CL[cc][0]}</td></tr>`;
+ $('#sw').innerHTML='';CL.forEach((c,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',i==cc);b.innerHTML=`<i style="background:${c[1]}"></i>${c[0]}`;b.onclick=()=>{cc=i;renderModels()};$('#sw').appendChild(b)});
+ $('#thumbs').innerHTML='';MD.forEach((q,i)=>{if(q.cat!=cat)return;const b=document.createElement('button');b.setAttribute('aria-pressed',i==cm);b.innerHTML=`<svg viewBox="30 20 340 270" aria-hidden="true">${garment(q,col,false,'t'+i)}</svg><b>${q.id}</b><span>${q.cat?'Línea ampliada':'Tiro '+q.tiro+' · '+q.leg.toLowerCase()}</span>`;b.onclick=()=>{cm=i;renderModels()};$('#thumbs').appendChild(b)})}
+const ct=document.createElement('div');ct.style.cssText='display:flex;gap:6px;margin:6px 0 10px';['Calzones ('+MD.filter(q=>!q.cat).length+')','Línea ampliada ('+MD.filter(q=>q.cat).length+')'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i==0);b.onclick=()=>{cat=i;cm=MD.findIndex(q=>q.cat==i);cp=0;[...ct.children].forEach((c,j)=>c.setAttribute('aria-pressed',j==i));renderModels()};ct.appendChild(b)});$('#sw').before(ct);
+renderModels();
+// niveles del menú
+(()=>{const n=$('#nav'),B=[...n.children],H={1:'Prenda',3:'Control del proceso',7:'Análisis',9:'Mercado',11:'Mejora'};Object.keys(H).reverse().forEach(i=>{const d=document.createElement('div');d.className='nh';d.textContent=H[i];n.insertBefore(d,B[i])})})();
+// paletas
+const TH=[['Noche y champán','#1b2a41',{'--bg':'#f5f0e6','--card':'#fffdf8','--ink':'#17223a','--mut':'#6a665c','--line':'#e3d9c5','--wine':'#1b2a41','--gold':'#b8935a','--s':'#1b2a41','--zone':'#f0e8d6','--side1':'#101a2e','--side2':'#1b2a41'}],
+['Burdeos y marfil','#6e1f33',{'--bg':'#f7f0ee','--card':'#fffaf8','--ink':'#2a1418','--mut':'#7a6a6c','--line':'#e8d6d2','--wine':'#6e1f33','--gold':'#c29b6d','--s':'#6e1f33','--zone':'#f4e4e0','--side1':'#3a0f1c','--side2':'#5a1a2e'}],
+['Bosque y bronce','#1f4a3a',{'--bg':'#f1f3ec','--card':'#fbfcf8','--ink':'#16261d','--mut':'#5f6b62','--line':'#d9e0d0','--wine':'#1f4a3a','--gold':'#a9824a','--s':'#1f4a3a','--zone':'#e6ece0','--side1':'#0f2a20','--side2':'#1f4a3a'}],
+['Ciruela y rosa antiguo','#5b2a5e',{'--bg':'#f5eff3','--card':'#fffafd','--ink':'#261727','--mut':'#6f6270','--line':'#e6d8e4','--wine':'#5b2a5e','--gold':'#b87a8c','--s':'#5b2a5e','--zone':'#efe3ee','--side1':'#2a1230','--side2':'#4a2150'}],
+['Medianoche','#0e1524',{'--bg':'#0e1524','--card':'#161f33','--ink':'#f1ebdc','--mut':'#b4ad9c','--line':'#2d3852','--wine':'#d9b97a','--gold':'#d9b97a','--s':'#e4cf9f','--zone':'#1d2842','--side1':'#0a1020','--side2':'#121b30'}]];
+function theme(i){Object.entries(TH[i][2]).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));[...$('#pal').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==i));try{localStorage.setItem('ms_theme',i)}catch(e){}}
+TH.forEach((t,i)=>{const b=document.createElement('button');b.style.background=t[1];b.title=t[0];b.setAttribute('aria-label','Paleta '+t[0]);b.onclick=()=>theme(i);$('#pal').appendChild(b)});
+let t0=0;try{t0=+localStorage.getItem('ms_theme')||0}catch(e){}theme(t0);
+
+// ---- laboratorio
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nrm(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function poi(r,l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}
+function bin(r,n,p){let k=0;for(let i=0;i<n;i++)if(r()<p)k++;return k}
+function Phi(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+const sg=D.R1/2.326, sT=D.MR1/1.128;
+const LV=[
+ {n:'Cintura (promedio de 5)',u:'cm',max:.6,st:.05,k:2,lbl:'Corrimiento de la media (cm)',cl:D.X1,hi:D.X1+.577*D.R1,lo:D.X1-.577*D.R1,gen:(r,s,sp)=>{const a=[];for(let j=0;j<5;j++)a.push(D.X1+s+nrm(r)*sg*sp);return a},val:a=>a.reduce((x,y)=>x+y)/5,spec:[65,67],sig:sg,sigmaUnit:sg/Math.sqrt(5)},
+ {n:'Temperatura de fijado',u:'°C',max:4,st:.33,k:1,lbl:'Corrimiento de la media (°C)',cl:D.T1,hi:D.T1+2.66*D.MR1,lo:D.T1-2.66*D.MR1,gen:(r,s,sp)=>[D.T1+s+nrm(r)*sT*sp],val:a=>a[0],spec:[145,155],sig:sT,sigmaUnit:sT},
+ {n:'Prendas defectuosas (%)',u:'%',max:8,st:.67,k:1,lbl:'Aumento de la proporción (puntos %)',cl:D.P1*100,hi:100*(D.P1+3*Math.sqrt(D.P1*(1-D.P1)/200)),lo:100*Math.max(0,D.P1-3*Math.sqrt(D.P1*(1-D.P1)/200)),gen:(r,s,sp)=>[100*bin(r,200,Math.min(.5,Math.max(0,D.P1+s/100)))/200],val:a=>a[0],meta:5},
+ {n:'Defectos de costura (por 50)',u:'defectos',max:8,st:.67,k:1,lbl:'Aumento del promedio de defectos',cl:D.C1,hi:D.C1+3*Math.sqrt(D.C1),lo:Math.max(0,D.C1-3*Math.sqrt(D.C1)),gen:(r,s,sp)=>[poi(r,D.C1+s)],val:a=>a[0],dhu:true}];
+let lv=0,seed=7;
+function simular(){const m=LV[lv],sh=+$('#lsh').value/12*m.max,sp=+$('#lsp').value/10,r=mul(seed*9973+lv*131),N=20,y=[],raw=[];
+ for(let i=0;i<N;i++){const a=m.gen(r,i>=10?sh:0,i>=10?sp:1);raw.push(...a);y.push(m.val(a))}
+ const out=y.map(v=>v>m.hi+1e-9||v<m.lo-1e-9),run=y.map(()=>false);
+ for(let i=0;i+8<=N;i++){const s=y.slice(i,i+8).map(v=>Math.sign(v-m.cl));if(Math.abs(s.reduce((a,b)=>a+b,0))==8)for(let j=i;j<i+8;j++)run[j]=true}
+ const W=900,H=300,L=48,R=70,T=14,B=34,all=y.concat([m.hi,m.lo]);let a=Math.min(...all),z=Math.max(...all),pd=(z-a)*.1;a-=pd;z+=pd;
+ const X=k=>L+(W-L-R)*(k+.5)/N,Y=v=>T+(H-T-B)*(z-v)/(z-a);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de control simulado: ${m.n}"><rect x="${X(9.5)}" y="${T}" width="${W-R-X(9.5)}" height="${H-T-B}" fill="var(--zone)"/><text x="${X(9.5)+6}" y="${T+12}">Aquí empieza el cambio</text>`;
+ for(let j=0;j<=4;j++){const v=a+(z-a)*j/4;s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${f(v,m.k)}</text><line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`}
+ for(const[v,l,c,d]of[[m.hi,'LCS','var(--bad)','6 4'],[m.cl,'LC','var(--mut)',''],[m.lo,'LCI','var(--bad)','6 4']])s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-dasharray="${d}"/><text x="${W-R+4}" y="${Y(v)+4}">${l} ${f(v,m.k)}</text>`;
+ if(m.meta!=null)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(m.meta)}" y2="${Y(m.meta)}" stroke="var(--warn)" stroke-dasharray="2 4"/><text x="${W-R+4}" y="${Y(m.meta)+4}">Meta ${m.meta}</text>`;
+ s+=`<polyline fill="none" stroke="var(--s)" stroke-width="2" points="${y.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+ y.forEach((v,i)=>{const x=X(i),yy=Y(v);s+=out[i]?`<rect x="${x-5}" y="${yy-5}" width="10" height="10" fill="var(--bad)"/>`:run[i]?`<path d="M${x} ${yy-7}l7 7-7 7-7-7z" fill="var(--warn)"/>`:`<circle cx="${x}" cy="${yy}" r="4" fill="var(--s)"/>`;s+=`<circle cx="${x}" cy="${yy}" r="11" fill="transparent" data-t="Punto ${i+1}: ${f(v,m.k)} ${m.u}${out[i]?' · fuera de límites':run[i]?' · racha':''}"/>`;s+=`<text x="${x}" y="${H-16}" text-anchor="middle">${i+1}</text>`});
+ s+='</svg>';$('#lch').innerHTML=s;$('#lt').textContent=m.n;
+ const nOut=out.filter(Boolean).length,hasRun=run.some(Boolean),first=y.findIndex((v,i)=>i>=10&&(out[i]||run[i]));
+ const mean2=y.slice(10).reduce((p,q)=>p+q)/10;
+ let k=[['Puntos fuera de límites',nOut,nOut?'bad':'ok'],['Racha de 8',hasRun?'Sí':'No',hasRun?'warn':'ok'],['Primera señal',first<0?'Ninguna':'Punto '+(first+1)+' ('+(first-9)+' tras el cambio)',first<0?'ok':'bad'],['Promedio tras el cambio',f(mean2,m.k+ (m.k<2?1:0))+' '+m.u,'']];
+ if(m.spec){const mu=raw.reduce((p,q)=>p+q)/raw.length,cp=Math.min(m.spec[1]-mu,mu-m.spec[0])/(3*m.sig*sp);k.push(['Cpk estimado',f(cp,2),cp>=1.33?'ok':cp>=1?'warn':'bad'])}
+ if(m.dhu)k.push(['DHU tras el cambio',f(mean2*2,1),mean2*2<=12?'ok':'bad']);
+ if(m.meta!=null)k.push(['Promedio vs meta 5 %',f(mean2,1)+' %',mean2<=5?'ok':'bad']);
+ $('#lkp').innerHTML=k.map(q=>`<div class="card kpi" style="margin:0"><span class="mut">${q[0]}</span><b class="${q[2]}" style="font-size:22px">${q[1]}</b></div>`).join('');
+ const sh0=sh>0||sp>1;let v;
+ if(!sh0)v='Sin cambio: el proceso sigue como en la Fase I. Si aparece algún punto raro es una falsa alarma o una variación normal; vuelve a simular y verás que es poco frecuente.';
+ else if(first>=0)v='<b>El gráfico lo detectó</b> en el punto '+(first+1)+', '+(first-9)+' punto(s) después del cambio. <b>Qué decir:</b> «Cuando el proceso se movió, el gráfico dio la señal y permite actuar antes de que haya rechazos».';
+ else v='<b>El cambio existe, pero el gráfico todavía no lo detecta.</b> Con cambios pequeños puede tardar varios puntos: el gráfico es más rápido con cambios grandes. <b>Qué decir:</b> «Un gráfico de Shewhart detecta rápido los cambios grandes; para cambios pequeños se usan reglas de racha o CUSUM y EWMA».';
+ if(lv==0&&sh>0){const d=sh/sg,be=Phi(3-d*Math.sqrt(5))-Phi(-3-d*Math.sqrt(5));v+=` <div class="mut" style="margin-top:6px">Teoría: este corrimiento equivale a ${f(d,2)} desviaciones; el gráfico lo detecta en promedio en ${f(1/(1-be),1)} subgrupos.</div>`}
+ $('#lver').innerHTML=v;$('#lshv').textContent=f(sh,m.k+1)+' '+m.u+(lv<2?' ('+f(sh/m.sig,2)+' desv. de una prenda)':'');$('#lspv').textContent='×'+f(sp,1);$('#lseed').textContent='Muestra n.º '+seed+' (repetible)';$('#lsl').textContent=m.lbl;$('#lsl2').style.display=$('#lsp').style.display=$('#lspv').style.display=lv<2?'block':'none'}
+LV.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.n;b.setAttribute('aria-pressed',i==0);b.onclick=()=>{lv=i;[...$('#lv').children].forEach((c,j)=>c.setAttribute('aria-pressed',j==i));$('#lsh').value=0;$('#lsp').value=10;simular()};$('#lv').appendChild(b)});
+$('#lsh').oninput=simular;$('#lsp').oninput=simular;$('#lgo').onclick=()=>{seed++;simular()};$('#l0').onclick=()=>{$('#lsh').value=0;$('#lsp').value=10;simular()};$('#lbig').onclick=()=>{$('#lsh').value=9;simular()};
+$('#tosim').onclick=()=>$('#nav').querySelectorAll('button')[PG.indexOf('simulacion')].click();
+simular();
+const boot=s=>{if(s?.m!=null){$('#m').value=s.m;$('#ln').value=s.n;$('#ld').value=s.d}test()};window.claude?.hot?.ready?window.claude.hot.ready(boot):boot({});
+</script></body></html>
