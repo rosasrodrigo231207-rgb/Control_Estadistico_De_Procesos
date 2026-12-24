@@ -45,6 +45,10 @@ Pestañas: Resumen, Modelos de la prenda, Ficha técnica, Gráficos de control (
 | Gráficos de control | Simulación |
 |---|---|
 | ![Gráficos](imagenes/dashboard_graficos.png) | ![Simulación](imagenes/dashboard_simulacion.png) |
+| **Pareto de fallas** | **Capacidad del proceso** |
+| ![Pareto](imagenes/dashboard_pareto.png) | ![Capacidad](imagenes/dashboard_capacidad.png) |
+
+También tiene botones para pasar a la pestaña anterior o siguiente, descarga de datos en CSV y un botón para imprimir o guardar en PDF.
 
 ## Cómo repetir el análisis
 ```bash

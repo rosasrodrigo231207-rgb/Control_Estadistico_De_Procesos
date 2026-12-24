@@ -69,12 +69,18 @@ main>*{grid-column:2;min-width:0}main>aside{grid-column:1;grid-row:1/span 60;pos
 .thumbs button[aria-pressed=true]{color:var(--ink)}.sw button[aria-pressed=true]{color:var(--bg)}.thumbs b{display:block;font-family:Georgia,serif;margin-top:2px}.thumbs span{font-size:12px;color:var(--mut)}
 .alerts li{margin:6px 0;list-style:none}.alerts ul{padding:0;margin:0}
 @media(max-width:900px){main{grid-template-columns:1fr!important}main>*,main>aside{grid-column:1!important;grid-row:auto!important}main>aside{position:static}.side nav{flex-direction:row;flex-wrap:wrap}.nh{width:100%;margin:6px 4px 0}.viewer{grid-template-columns:1fr}}
-input[type=range]{accent-color:var(--wine)}</style></head><body><main>
+input[type=range]{accent-color:var(--wine)}
+.pn{display:flex;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.pn button{background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+.pn button:hover{border-color:var(--gold)}
+.prt{margin:10px 14px 0}.prt button{width:100%;background:transparent;border:1px solid rgba(255,255,255,.25);color:#f1ebdc;padding:8px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+@media print{section{display:block!important;break-inside:avoid;page-break-inside:avoid}nav,.side,.pn,.prt,#tosim,.sw,#cvb,#lv,#vars,#fase{display:none!important}body{background:#fff}.layout,.app{display:block!important}}
+</style></head><body><main>
 <aside class="side"><div class="brand"><svg class="mono" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="none" stroke="#d9b97a" stroke-width="1.5"/><circle cx="40" cy="40" r="32" fill="none" stroke="#d9b97a" stroke-width=".6"/><text x="40" y="49" text-anchor="middle" font-family="Georgia,serif" style="fill:#d9b97a;font-size:26px">MS</text></svg><div><div class="bn">MAISON SURI</div><div class="bt">Lencería térmica de baby alpaca</div></div></div>
 <nav id="nav" aria-label="Módulos"></nav>
-<div class="pal"><div class="nh">Paleta</div><div id="pal"></div></div>
+<div class="pal"><div class="nh">Paleta</div><div id="pal"></div></div><div class="prt"><button id="prt">🖨 Imprimir / guardar PDF</button></div>
 <div class="sf">Rodrigo Claudio Rosas Tuni<br>FINESI · UNA Puno · dic. 2026</div></aside>
-<header class="hero"><div><div class="kick">Sistema de control de calidad · Control Estadístico de Procesos</div><h1 id="ttl">¿Está bajo control el proceso?</h1><div class="mut">Seis Sigma aplicado al calzón térmico talla M</div></div><div class="chip"><span class="dot"></span><div><b>Fase II · en alerta</b><br><span>2 señales activas</span></div></div></header>
+<header class="hero"><div><div class="kick">Sistema de control de calidad · Control Estadístico de Procesos</div><h1 id="ttl">¿Está bajo control el proceso?</h1><div class="mut" id="sub">Seis Sigma aplicado al calzón térmico talla M</div></div><div class="chip"><span class="dot"></span><div><b>Fase II · en alerta</b><br><span>2 señales activas</span></div></div></header>
 
 <section id="inicio">
 <div class="grid two">
@@ -184,7 +190,7 @@ input[type=range]{accent-color:var(--wine)}</style></head><body><main>
 <tr><td>Mercado de la alpaca</td><td>Calzones térmicos de baby alpaca</td><td>Perú exportó US$ 54,8 millones en prendas de alpaca en 2024 (CIEN-ADEX)</td><td>Es un mercado pequeño y de calidad: un rechazo cuesta fibra cara.</td></tr></table></div>
 <div class="plain">Con estas referencias, lo realista sería fijar la meta de prendas defectuosas por debajo de 2,5 % y vigilar el DHU. Los números simulados no cambian; sirven de punto de partida.</div>
 <div class="mut">Fuentes: <a href="https://www.eurofins.com/assurance/consumer-products/resources/articles/explaining-acceptance-quality-limit-aql/">Eurofins (AQL)</a>, <a href="https://scan-erp.web.app/blog/dhu-benchmarks-garment-factory-2026.html">Scan ERP (DHU)</a>, <a href="https://www.loow.com/pages/size-guide-loow-womens-underwear">Loow</a> y <a href="https://skiny.com/pages/size-guide">Skiny</a> (tallas), INACAL NTP-ISO 8559-2:2020, CIEN-ADEX (2025).</div></div></section>
-<section id="capacidad"><div class="card"><h2>Capacidad y nivel Seis Sigma</h2><div class="mut">Cpk desde 1,33 se considera capaz. Nivel sigma de corto plazo = 3 × Cpk.</div>
+<section id="capacidad"><div class="card"><h2>Dónde cae la producción</h2><div class="mut">Distribución de las medidas frente a lo que se exige. Las líneas rojas son los límites de especificación.</div><div id="cvb" style="display:flex;gap:6px;margin:8px 0"></div><div id="cv"></div><div class="plain" id="cvp"></div></div><div class="card"><h2>Capacidad y nivel Seis Sigma</h2><div class="mut">Cpk desde 1,33 se considera capaz. Nivel sigma de corto plazo = 3 × Cpk.</div>
 <div class="scroll"><table><tr><th>Indicador</th><th>Cintura Fase I</th><th>Cintura Fase II</th><th>Temperatura Fase I</th><th>Temperatura Fase II</th></tr>
 <tr><td>Media</td><td>66,00</td><td>66,32</td><td>150,06</td><td>149,82</td></tr>
 <tr><td>Cp</td><td>1,46</td><td>1,46</td><td>1,67</td><td>1,67</td></tr>
@@ -384,5 +390,37 @@ LV.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.n;b.
 $('#lsh').oninput=simular;$('#lsp').oninput=simular;$('#lgo').onclick=()=>{seed++;simular()};$('#l0').onclick=()=>{$('#lsh').value=0;$('#lsp').value=10;simular()};$('#lbig').onclick=()=>{$('#lsh').value=9;simular()};
 $('#tosim').onclick=()=>$('#nav').querySelectorAll('button')[PG.indexOf('simulacion')].click();
 simular();
+
+// ---- mejoras v3
+const TT=[['Resumen del proceso','¿Está bajo control el proceso?'],['Modelos de la prenda','Elige un modelo y un color; toca los puntos de control'],['Ficha técnica','Especificaciones, defectos, medición y reacción'],['Gráficos de control','Qué dice cada gráfico y cómo explicarlo'],['Fallas','¿Qué falla se repite más?'],['Capacidad del proceso','¿Cumple lo que se exige?'],['Laboratorio de simulación','Cambia el proceso y mira si el gráfico reacciona'],['Argumentos','Por qué este control importa'],['Estudios similares','Qué encontraron otros autores'],['Mercado y referencias','Comparación con referencias reales'],['Mercado de la lencería peruana','Cifras publicadas por ADEX y la prensa'],['Después de mejorar','Fase III: resultados tras las acciones'],['Probar tus propias medidas','Escribe medidas y compáralas con los límites']];
+const NB=[...$('#nav').querySelectorAll('button')];
+function goto(i){NB[i].click();scrollTo({top:0,behavior:'smooth'})}
+NB.forEach((b,i)=>b.addEventListener('click',()=>{$('#ttl').textContent=TT[i][0];$('#sub').textContent=TT[i][1]}));
+pages.forEach((q,i)=>{const d=document.createElement('div');d.className='pn';d.innerHTML=(i?'<button>← '+TT[i-1][0]+'</button>':'<span></span>')+(i<pages.length-1?'<button>'+TT[i+1][0]+' →</button>':'<span></span>');const bs=d.querySelectorAll('button');if(i){bs[0].onclick=()=>goto(i-1)}if(i<pages.length-1){bs[bs.length-1].onclick=()=>goto(i+1)}$('#'+q).appendChild(d)});
+$('#prt').onclick=()=>print();
+// pareto con gráfico
+(function(){const t=D.par,tot=t.reduce((a,b)=>a+b[1],0),W=900,H=330,L=48,R=52,T=18,B=64,mx=Math.ceil(t[0][1]/20)*20,bw=(W-L-R)/t.length;
+ const Y=v=>T+(H-T-B)*(1-v/mx),Y2=p=>T+(H-T-B)*(1-p/100);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pareto de fallas: barras de cantidad y línea de porcentaje acumulado">`,ac=0,pts=[];
+ for(let k=0;k<=4;k++){const v=mx*k/4;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text><text x="${W-R+6}" y="${Y2(25*k)+4}">${25*k} %</text>`}
+ s+=`<line x1="${L}" x2="${W-R}" y1="${Y2(80)}" y2="${Y2(80)}" stroke="var(--warn)" stroke-dasharray="4 4"/><text x="${W-R-4}" y="${Y2(80)+14}" text-anchor="end" fill="var(--warn)">Meta 80 %</text>`;
+ t.forEach((q,i)=>{ac+=q[1];const p=100*ac/tot,x=L+bw*i+bw*.16,w=bw*.68,y=Y(q[1]);pts.push([L+bw*(i+.5),Y2(p)]);
+  s+=`<path d="M${x} ${Y(0)}V${y+4}Q${x} ${y} ${x+4} ${y}H${x+w-4}Q${x+w} ${y} ${x+w} ${y+4}V${Y(0)}Z" fill="var(--${i<3?'s':'mut'})"/><text x="${x+w/2}" y="${y-6}" text-anchor="middle" font-weight="600">${q[1]}</text><text x="${L+bw*(i+.5)}" y="${H-B+20}" text-anchor="middle">${q[0]}</text><text x="${L+bw*(i+.5)}" y="${H-B+36}" text-anchor="middle" fill="var(--mut)">${f(100*q[1]/tot,1)} %</text><rect x="${L+bw*i}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" tabindex="0" data-t="${q[0]}: ${q[1]} prendas (${f(100*q[1]/tot,1)} %). Acumulado ${f(p,1)} %"/>`});
+ s+=`<polyline fill="none" stroke="var(--gold)" stroke-width="2.5" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--card)" stroke="var(--gold)" stroke-width="2.5"/>`).join('')+'</svg>';
+ const old=$('#par').innerHTML;$('#par').innerHTML=s+'<details><summary>Ver la tabla</summary>'+old+'</details>'})();
+// curvas de capacidad
+const CV=[{n:'Cintura (cm)',lo:65,hi:67,a:[66.001,.2295],b:[66.324,.2896],u:'cm',k:2,p:'La curva de la Fase II se corrió a la derecha y se ensanchó: su cola ya cruza el límite de 67 cm. Eso son unas 1562 prendas por millón fuera de medida.'},{n:'Temperatura (°C)',lo:145,hi:155,a:[150.06,1.019],b:[149.82,.9187],u:'°C',k:1,p:'Las dos curvas caen dentro de los límites y están centradas: la temperatura es capaz en las dos fases.'}];
+function curvas(i){const c=CV[i],W=900,H=300,L=24,R=24,T=16,B=36,x0=c.lo-(c.hi-c.lo)*.35,x1=c.hi+(c.hi-c.lo)*.35,X=v=>L+(W-L-R)*(v-x0)/(x1-x0),pdf=(v,m,s)=>Math.exp(-.5*((v-m)/s)**2)/(s*2.5066),pk=Math.max(pdf(c.a[0],...c.a),pdf(c.b[0],...c.b))*1.1,Y=d=>T+(H-T-B)*(1-d/pk);
+ const path=(m,s)=>{let p='';for(let k=0;k<=160;k++){const v=x0+(x1-x0)*k/160;p+=(k?'L':'M')+X(v)+' '+Y(pdf(v,m,s))}return p};
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curvas de distribución de ${c.n} en Fase I y Fase II frente a los límites de especificación">`;
+ s+=`<rect x="${X(c.lo)}" y="${T}" width="${X(c.hi)-X(c.lo)}" height="${H-T-B}" fill="var(--zone)"/>`;
+ for(const[v,l]of[[c.lo,'LIE'],[c.hi,'LSE']])s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 4"/><text x="${X(v)}" y="${T+12}" text-anchor="${l=='LIE'?'end':'start'}" dx="${l=='LIE'?-6:6}" fill="var(--bad)" font-weight="600">${l} ${f(v,c.k==2?0:0)}</text>`;
+ s+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>`;
+ for(let k=0;k<=6;k++){const v=x0+(x1-x0)*k/6;s+=`<text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${f(v,c.k==2?1:0)}</text>`}
+ s+=`<path d="${path(...c.a)}L${X(x1)} ${Y(0)}L${X(x0)} ${Y(0)}Z" fill="var(--s)" opacity=".13"/><path d="${path(...c.a)}" fill="none" stroke="var(--s)" stroke-width="2.5"/>`;
+ s+=`<path d="${path(...c.b)}" fill="none" stroke="var(--warn)" stroke-width="2.5" stroke-dasharray="7 4"/>`;
+ for(const[m,col,lab,dy]of[[c.a[0],'var(--s)','Fase I',0],[c.b[0],'var(--warn)','Fase II',16]])s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${Y(pdf(m,m,m==c.a[0]?c.a[1]:c.b[1]))}" y2="${H-B}" stroke="${col}" stroke-dasharray="2 3"/><circle cx="${X(m)}" cy="${Y(pdf(m,m,m==c.a[0]?c.a[1]:c.b[1]))}" r="12" fill="transparent" data-t="${lab}: media ${f(m,c.k)} ${c.u}"/>`;
+ s+=`<g transform="translate(${L+8} ${T+8})"><line x1="0" x2="26" y1="0" y2="0" stroke="var(--s)" stroke-width="2.5"/><text x="32" y="4">Fase I (${f(c.a[0],c.k)} ${c.u})</text><line x1="0" x2="26" y1="18" y2="18" stroke="var(--warn)" stroke-width="2.5" stroke-dasharray="7 4"/><text x="32" y="22">Fase II (${f(c.b[0],c.k)} ${c.u})</text></g></svg>`;
+ $('#cv').innerHTML=s;$('#cvp').textContent=c.p}
+group('#cvb',CV.map(c=>c.n),curvas);curvas(0);
 const boot=s=>{if(s?.m!=null){$('#m').value=s.m;$('#ln').value=s.n;$('#ld').value=s.d}test()};window.claude?.hot?.ready?window.claude.hot.ready(boot):boot({});
 </script></body></html>
