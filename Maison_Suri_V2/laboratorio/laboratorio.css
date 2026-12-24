@@ -1,0 +1,30 @@
+#maison-atelier .lab-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+#maison-atelier .lab-head h2{margin-bottom:5px}
+#maison-atelier .lab-scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+#maison-atelier .lab-scenarios button{text-align:left;padding:12px;border-radius:9px;white-space:normal}
+#maison-atelier .lab-scenarios button b{display:block;font-size:15px}
+#maison-atelier .lab-scenarios button small{display:block;font-size:12px;margin-top:4px;color:light-dark(#846777,#d1b4c3)}
+#maison-atelier .lab-scenarios button[aria-pressed=true]{background:light-dark(#f6dfe8,#573349);border-color:#b36d90}
+#maison-atelier .lab-controls{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:end;margin:12px 0}
+#maison-atelier .lab-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#maison-atelier .lab-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+#maison-atelier .lab-kpis strong{display:block;font:28px Georgia,serif;color:light-dark(#8d3c63,#f0a9ca);overflow-wrap:anywhere}
+#maison-atelier .lab-kpis .ms-panel{border-top:2px solid #d3a08e}
+#maison-atelier .lab-chart{display:block;width:100%;height:285px}
+#maison-atelier .lab-chart-panel{margin:12px 0}
+#maison-atelier .lab-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:light-dark(#846777,#d1b4c3)}
+#maison-atelier .lab-lesson{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#maison-atelier .lab-lesson h3{margin-bottom:8px;color:light-dark(#8d3c63,#f0a9ca)}
+#maison-atelier .lab-lesson p{font-size:14px;margin-bottom:6px}
+#maison-atelier .lab-say{background:light-dark(#f7e6eb,#4b3045);padding:14px;border-radius:9px;font:16px/1.6 Georgia,serif}
+#maison-atelier .lab-math{font-family:ui-monospace,monospace;font-size:13px;padding:10px;border-radius:6px;background:light-dark(#f7eef1,#473043);overflow-wrap:anywhere}
+#maison-atelier .lab-guide{display:grid;gap:12px}
+#maison-atelier .lab-guide .ms-panel h3{margin-bottom:7px}
+#maison-atelier .lab-guide .ms-panel p{margin-bottom:6px}
+#maison-atelier .lab-step{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start}
+#maison-atelier .lab-num{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#733c58;color:#fff}
+#maison-atelier .lab-scroll{overflow-x:auto}
+#maison-atelier .lab-info{background:light-dark(#f8e9df,#4d352e);padding:12px;border-radius:8px;font-size:14px;margin-top:12px}
+#maison-atelier #lab-title{font:25px Georgia,serif}
+@media(max-width:650px){#maison-atelier .lab-scenarios,#maison-atelier .lab-lesson{grid-template-columns:1fr}#maison-atelier .lab-kpis{grid-template-columns:1fr}#maison-atelier .lab-controls{grid-template-columns:1fr}#maison-atelier .lab-chart{height:260px}}
+@media print{#maison-atelier aside,#maison-atelier .lab-actions,#maison-atelier .lab-scenarios,#maison-atelier .lab-controls{display:none!important}#maison-atelier .ms-shell{display:block!important}}
